@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLSI Traffic Light Controller FSM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-green: #39ff14; --neon-red: #ff073a; --neon-yellow: #ffea00;
+            --neon-blue: #00d9ff; --neon-purple: #b026ff; --neon-orange: #ff6a00;
+            --dark-bg: #0a0e27; --darker-bg: #050814;
+            --grid-color: rgba(57,255,20,0.08);
+            --text-primary: #e0e0e0; --text-secondary: #8a8a8a;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Rajdhani',sans-serif; background:var(--darker-bg);
+            color:var(--text-primary); overflow-x:hidden; min-height:100vh;
+            background-image:
+                repeating-linear-gradient(0deg,transparent,transparent 2px,var(--grid-color) 2px,var(--grid-color) 4px),
+                repeating-linear-gradient(90deg,transparent,transparent 2px,var(--grid-color) 2px,var(--grid-color) 4px);
+            background-size:50px 50px;
+        }
+        body.night-mode { filter:brightness(0.6) saturate(0.5); }
+        body.fault-mode { animation:fault-flash 0.9s ease-in-out infinite; }
+        @keyframes fault-flash { 0%,100%{filter:brightness(1)} 50%{filter:brightness(0.5) hue-rotate(280deg)} }
+
+        .container { max-width:1500px; margin:0 auto; padding:28px 18px; }
+        header { text-align:center; margin-bottom:32px; }
+        h1 {
+            font-family:'Orbitron',sans-serif; font-size:3rem; font-weight:900; letter-spacing:4px;
+            text-transform:uppercase;
+            background:linear-gradient(135deg,var(--neon-green),var(--neon-blue),var(--neon-purple));
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+            animation:glow-pulse 2s ease-in-out infinite; margin-bottom:8px;
+        }
+        @keyframes glow-pulse { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.35)} }
+        .subtitle { font-size:0.95rem; color:var(--text-secondary); letter-spacing:2px; text-transform:uppercase; }
+
+        .priority-banner { display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:18px; flex-wrap:wrap; }
+        .priority-step { padding:4px 12px; border-radius:20px; font-size:0.72rem; font-family:'Orbitron',sans-serif; font-weight:700; letter-spacing:1px; border:1px solid; text-transform:uppercase; }
+        .p1 { background:rgba(255,7,58,.14); border-color:var(--neon-red); color:var(--neon-red); }
+        .p2 { background:rgba(0,217,255,.1); border-color:var(--neon-blue); color:var(--neon-blue); }
+        .p3 { background:rgba(255,234,0,.1); border-color:var(--neon-yellow); color:var(--neon-yellow); }
+        .p4 { background:rgba(57,255,20,.1); border-color:var(--neon-green); color:var(--neon-green); }
+        .priority-arrow { color:var(--text-secondary); }
+
+        .main-grid { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-bottom:26px; }
+        .bottom-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:26px; margin-bottom:26px; }
+        @media(max-width:1100px) { .main-grid,.bottom-grid { grid-template-columns:1fr; } h1{font-size:2rem;} }
+
+        .panel {
+            background:rgba(10,14,39,.75); border:2px solid rgba(57,255,20,.22);
+            border-radius:16px; padding:22px; backdrop-filter:blur(10px);
+            box-shadow:0 8px 32px rgba(0,0,0,.5),inset 0 0 20px rgba(57,255,20,.03);
+            position:relative; overflow:hidden;
+        }
+        .panel::before {
+            content:''; position:absolute; top:0; left:0; right:0; height:2px;
+            background:linear-gradient(90deg,transparent,var(--neon-green),transparent);
+            animation:scan 3s linear infinite;
+        }
+        @keyframes scan { 0%,100%{transform:translateX(-100%)} 50%{transform:translateX(100%)} }
+        .panel-title { font-family:'Orbitron',sans-serif; font-size:1rem; font-weight:700; margin-bottom:16px; color:var(--neon-green); text-transform:uppercase; letter-spacing:2px; }
+
+        /* INTERSECTION */
+        .intersection-container { position:relative; width:100%; aspect-ratio:1; max-width:400px; margin:0 auto; }
+        .intersection { position:relative; width:100%; height:100%; }
+        .road { position:absolute; background:linear-gradient(180deg,#1a1a2e,#16213e); box-shadow:inset 0 0 20px rgba(0,0,0,.5); }
+        .road-ns { top:0; left:40%; width:20%; height:100%; }
+        .road-ew { top:40%; left:0; width:100%; height:20%; }
+        .traffic-light {
+            position:absolute; width:50px; height:124px;
+            background:rgba(20,20,30,.95); border:3px solid rgba(57,255,20,.35);
+            border-radius:10px; display:flex; flex-direction:column;
+            justify-content:space-around; align-items:center; padding:8px 0;
+            box-shadow:0 4px 15px rgba(0,0,0,.7); transition:transform .3s;
+        }
+        .traffic-light:hover { transform:scale(1.07); }
+        .light-ns { top:10%; left:50%; transform:translateX(-50%); }
+        .light-ew { top:50%; right:10%; transform:translateY(-50%); }
+        .light { width:30px; height:30px; border-radius:50%; background:rgba(50,50,50,.3); border:2px solid rgba(255,255,255,.1); transition:all .3s; position:relative; }
+        .light::before { content:''; position:absolute; inset:-10px; border-radius:50%; opacity:0; transition:opacity .3s; }
+        .light.active { border-color:transparent; }
+        .light.active.red { background:var(--neon-red); box-shadow:0 0 20px var(--neon-red),0 0 40px var(--neon-red); }
+        .light.active.red::before { background:radial-gradient(circle,rgba(255,7,58,.4) 0%,transparent 70%); opacity:1; }
+        .light.active.yellow { background:var(--neon-yellow); box-shadow:0 0 20px var(--neon-yellow),0 0 40px var(--neon-yellow); }
+        .light.active.yellow::before { background:radial-gradient(circle,rgba(255,234,0,.4) 0%,transparent 70%); opacity:1; }
+        .light.active.green { background:var(--neon-green); box-shadow:0 0 20px var(--neon-green),0 0 40px var(--neon-green); }
+        .light.active.green::before { background:radial-gradient(circle,rgba(57,255,20,.4) 0%,transparent 70%); opacity:1; }
+        .light.blink { animation:blink-anim .6s ease-in-out infinite; }
+        @keyframes blink-anim { 0%,100%{opacity:1} 50%{opacity:.08} }
+
+        .pedestrian-signal { position:absolute; width:34px; height:52px; background:rgba(20,20,30,.9); border:2px solid rgba(0,217,255,.4); border-radius:8px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+        .ped-ns { top:25%; right:calc(40% - 40px); }
+        .ped-ew { bottom:calc(40% - 40px); left:25%; }
+        .ped-icon { width:20px; height:20px; border-radius:50%; background:rgba(100,100,100,.3); border:1px solid rgba(255,255,255,.1); transition:all .3s; }
+        .ped-icon.walk { background:var(--neon-green); box-shadow:0 0 15px var(--neon-green); animation:ped-blink .5s ease-in-out infinite; }
+        @keyframes ped-blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+        /* CONTROLS */
+        .controls { display:flex; flex-direction:column; gap:11px; }
+        .control-group { display:flex; flex-direction:column; gap:7px; }
+        .control-label { font-size:0.78rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+        .button-group { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; }
+        button {
+            font-family:'Rajdhani',sans-serif; padding:10px 14px; font-size:0.85rem;
+            font-weight:600; text-transform:uppercase; letter-spacing:1px;
+            background:rgba(57,255,20,.08); color:var(--neon-green);
+            border:2px solid var(--neon-green); border-radius:8px;
+            cursor:pointer; transition:all .3s; position:relative; overflow:hidden;
+        }
+        button:hover { background:rgba(57,255,20,.18); box-shadow:0 0 16px rgba(57,255,20,.35); transform:translateY(-2px); }
+        button:active { transform:translateY(0); }
+        button.emergency { grid-column:1/-1; background:rgba(255,7,58,.1); color:var(--neon-red); border-color:var(--neon-red); }
+        button.emergency:hover { background:rgba(255,7,58,.2); box-shadow:0 0 20px rgba(255,7,58,.4); }
+        button.emergency.active-btn { background:rgba(255,7,58,.3); animation:em-pulse .5s infinite; }
+        @keyframes em-pulse { 0%,100%{box-shadow:0 0 10px var(--neon-red)} 50%{box-shadow:0 0 30px var(--neon-red),0 0 60px var(--neon-red)} }
+        button.reset { grid-column:1/-1; background:rgba(0,217,255,.08); color:var(--neon-blue); border-color:var(--neon-blue); }
+        button.reset:hover { background:rgba(0,217,255,.18); box-shadow:0 0 16px rgba(0,217,255,.35); }
+        button.special { background:rgba(176,38,255,.08); color:var(--neon-purple); border-color:var(--neon-purple); }
+        button.special:hover { background:rgba(176,38,255,.18); }
+        button.special.active-btn { background:rgba(176,38,255,.25); box-shadow:0 0 20px var(--neon-purple); }
+        button.orange { background:rgba(255,106,0,.08); color:var(--neon-orange); border-color:var(--neon-orange); }
+        button.orange:hover { background:rgba(255,106,0,.18); }
+        button.orange.active-btn { background:rgba(255,106,0,.25); }
+
+        /* STATUS */
+        .status-panel { margin-top:14px; padding:14px; background:rgba(0,0,0,.4); border-radius:10px; border-left:4px solid var(--neon-blue); }
+        .status-item { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.04); }
+        .status-item:last-child { border-bottom:none; }
+        .status-label { font-weight:600; color:var(--text-secondary); font-size:0.82rem; }
+        .status-value { font-family:'Orbitron',sans-serif; font-weight:700; color:var(--neon-blue); font-size:0.88rem; }
+        .status-value.warn { color:var(--neon-yellow); }
+        .status-value.alert { color:var(--neon-red); animation:em-pulse 1s infinite; }
+
+        /* FSM STATE */
+        .fsm-diagram { margin-top:18px; }
+        .state-info { text-align:center; padding:16px; background:rgba(0,0,0,.4); border-radius:10px; border:2px solid rgba(176,38,255,.3); }
+        .current-state { font-family:'Orbitron',sans-serif; font-size:1.5rem; font-weight:900; color:var(--neon-purple); text-transform:uppercase; letter-spacing:3px; margin-bottom:6px; text-shadow:0 0 20px rgba(176,38,255,.6); }
+        .state-description { color:var(--text-secondary); font-size:0.85rem; margin-bottom:8px; }
+        .timer-bar { width:100%; height:7px; background:rgba(255,255,255,.05); border-radius:10px; overflow:hidden; }
+        .timer-fill { height:100%; background:linear-gradient(90deg,var(--neon-green),var(--neon-blue)); border-radius:10px; transition:width .1s linear; box-shadow:0 0 10px var(--neon-green); }
+
+        /* VAC */
+        .vac-panel { margin-top:16px; padding:16px; background:rgba(0,0,0,.4); border-radius:10px; border-left:4px solid var(--neon-yellow); }
+        .vac-title { font-family:'Orbitron',sans-serif; font-size:0.78rem; font-weight:700; color:var(--neon-yellow); text-transform:uppercase; letter-spacing:2px; margin-bottom:12px; }
+        .vac-row { display:flex; align-items:center; margin-bottom:10px; gap:9px; }
+        .vac-label { font-size:0.85rem; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:1px; min-width:52px; }
+        .vac-label span { color:var(--neon-yellow); }
+        .vac-input-wrap { display:flex; align-items:center; gap:8px; flex:1; }
+        .vac-input { font-family:'Orbitron',sans-serif; font-size:.95rem; font-weight:700; width:62px; padding:6px 8px; background:rgba(255,234,0,.05); border:2px solid rgba(255,234,0,.4); border-radius:8px; color:var(--neon-yellow); text-align:center; outline:none; transition:all .3s; }
+        .vac-input:focus { border-color:var(--neon-yellow); box-shadow:0 0 12px rgba(255,234,0,.3); }
+        .vac-bar-bg { flex:1; height:8px; background:rgba(255,255,255,.05); border-radius:10px; overflow:hidden; }
+        .vac-bar-fill { height:100%; border-radius:10px; transition:width .4s; }
+        .vac-bar-fill.ns { background:linear-gradient(90deg,var(--neon-green),#00ffaa); }
+        .vac-bar-fill.ew { background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple)); }
+        .vac-status { margin-top:8px; font-size:0.76rem; color:var(--text-secondary); text-align:center; letter-spacing:1px; font-style:italic; }
+        .vac-status span { color:var(--neon-yellow); font-weight:700; }
+        .vac-mode-badge { display:inline-block; padding:2px 8px; background:rgba(255,234,0,.12); border:1px solid rgba(255,234,0,.4); border-radius:20px; font-size:0.7rem; color:var(--neon-yellow); font-weight:600; letter-spacing:1px; margin-left:8px; vertical-align:middle; }
+
+        /* SPECIAL CONDITIONS */
+        .special-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+        .condition-toggle { display:flex; align-items:center; padding:9px 12px; border-radius:8px; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.07); cursor:pointer; transition:all .2s; user-select:none; gap:7px; }
+        .condition-toggle:hover { border-color:rgba(255,255,255,.18); background:rgba(255,255,255,.04); }
+        .condition-toggle.on { border-color:var(--neon-yellow); background:rgba(255,234,0,.06); }
+        .condition-toggle.on .ct-label { color:var(--neon-yellow); }
+        .condition-toggle.blue.on { border-color:var(--neon-blue); background:rgba(0,217,255,.06); }
+        .condition-toggle.blue.on .ct-label { color:var(--neon-blue); }
+        .condition-toggle.purple.on { border-color:var(--neon-purple); background:rgba(176,38,255,.06); }
+        .condition-toggle.purple.on .ct-label { color:var(--neon-purple); }
+        .ct-icon { font-size:1.1rem; }
+        .ct-label { font-size:0.78rem; font-weight:600; color:var(--text-secondary); letter-spacing:.5px; flex:1; }
+        .ct-dot { width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.18); transition:all .2s; flex-shrink:0; }
+        .condition-toggle.on .ct-dot { background:var(--neon-yellow); box-shadow:0 0 7px var(--neon-yellow); }
+        .condition-toggle.blue.on .ct-dot { background:var(--neon-blue); box-shadow:0 0 7px var(--neon-blue); }
+        .condition-toggle.purple.on .ct-dot { background:var(--neon-purple); box-shadow:0 0 7px var(--neon-purple); }
+
+        /* SOUND BAR */
+        .sound-bar { display:flex; align-items:center; gap:9px; margin-top:12px; padding:11px 13px; background:rgba(0,0,0,.3); border-radius:8px; border:1px solid rgba(255,255,255,.07); }
+        .sound-icon { font-size:1rem; }
+        .sound-label { font-size:0.78rem; color:var(--text-secondary); flex:1; }
+        .sound-viz { display:flex; align-items:flex-end; gap:2px; height:18px; }
+        .sound-bar-el { width:4px; background:var(--neon-green); border-radius:2px; transition:height .15s ease; min-height:2px; }
+        .sound-toggle-btn { padding:4px 11px; font-size:0.75rem; background:rgba(57,255,20,.08); color:var(--neon-green); border:1px solid rgba(57,255,20,.4); border-radius:6px; cursor:pointer; font-family:'Rajdhani',sans-serif; font-weight:600; transition:all .2s; }
+        .sound-toggle-btn:hover { background:rgba(57,255,20,.16); }
+        .sound-toggle-btn.muted { color:var(--text-secondary); border-color:rgba(255,255,255,.18); background:transparent; }
+
+        /* LOG */
+        .log-panel { max-height:170px; overflow-y:auto; padding:9px; background:rgba(0,0,0,.5); border-radius:8px; border:1px solid rgba(255,255,255,.06); font-family:monospace; }
+        .log-entry { font-size:0.75rem; padding:2px 0; border-bottom:1px solid rgba(255,255,255,.03); display:flex; gap:9px; }
+        .log-time { color:var(--text-secondary); min-width:56px; }
+        .log-msg.green { color:var(--neon-green); }
+        .log-msg.yellow { color:var(--neon-yellow); }
+        .log-msg.red { color:var(--neon-red); }
+        .log-msg.blue { color:var(--neon-blue); }
+        .log-msg.purple { color:var(--neon-purple); }
+        .log-msg.orange { color:var(--neon-orange); }
+
+        /* FSM GRAPH */
+        .fsm-graph-wrap { font-size:0.75rem; line-height:1.9; color:var(--text-secondary); font-family:monospace; }
+
+        footer { text-align:center; margin-top:36px; padding:22px; color:var(--text-secondary); font-size:0.82rem; }
+        .tech-stack { display:flex; justify-content:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
+        .tech-badge { padding:5px 13px; background:rgba(57,255,20,.08); border:1px solid rgba(57,255,20,.25); border-radius:20px; font-size:0.75rem; font-weight:600; letter-spacing:1px; }
+
+        /* extra info box */
+        .info-box { margin-top:12px; padding:11px; background:rgba(0,0,0,.3); border-radius:8px; font-size:0.75rem; color:var(--text-secondary); line-height:1.75; }
+        .info-box div span { font-weight:700; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>VLSI Traffic FSM</h1>
+        <p class="subtitle">SystemVerilog · Finite State Machine · VLSI Controller · Web Audio Engine</p>
+    </header>
+
+    <div class="priority-banner">
+        <span class="priority-step p1">① Emergency / Siren / Rail / Fault</span>
+        <span class="priority-arrow">›</span>
+        <span class="priority-step p2">② Pedestrian Safety</span>
+        <span class="priority-arrow">›</span>
+        <span class="priority-step p3">③ VAC / Starvation</span>
+        <span class="priority-arrow">›</span>
+        <span class="priority-step p4">④ Normal Cyclic FSM</span>
+    </div>
+
+    <div class="main-grid">
+        <div class="panel">
+            <h2 class="panel-title">Intersection View</h2>
+            <div class="intersection-container">
+                <div class="intersection">
+                    <div class="road road-ns"></div>
+                    <div class="road road-ew"></div>
+                    <div class="traffic-light light-ns">
+                        <div class="light red" id="ns-red"></div>
+                        <div class="light yellow" id="ns-yellow"></div>
+                        <div class="light green" id="ns-green"></div>
+                    </div>
+                    <div class="traffic-light light-ew">
+                        <div class="light red" id="ew-red"></div>
+                        <div class="light yellow" id="ew-yellow"></div>
+                        <div class="light green" id="ew-green"></div>
+                    </div>
+                    <div class="pedestrian-signal ped-ns"><div class="ped-icon" id="ped-ns"></div></div>
+                    <div class="pedestrian-signal ped-ew"><div class="ped-icon" id="ped-ew"></div></div>
+                </div>
+            </div>
+            <div class="status-panel">
+                <div class="status-item"><span class="status-label">Simulation Time</span><span class="status-value" id="sim-time">0.00s</span></div>
+                <div class="status-item"><span class="status-label">Cycle Count</span><span class="status-value" id="cycle-count">0</span></div>
+                <div class="status-item"><span class="status-label">NS Starvation</span><span class="status-value" id="ns-starve">OK</span></div>
+                <div class="status-item"><span class="status-label">EW Starvation</span><span class="status-value" id="ew-starve">OK</span></div>
+                <div class="status-item"><span class="status-label">System Status</span><span class="status-value" id="sys-status">NOMINAL</span></div>
+            </div>
+            <div class="sound-bar">
+                <span class="sound-icon">🔊</span>
+                <span class="sound-label" id="sound-label">Click anywhere to unlock audio</span>
+                <div class="sound-viz" id="sound-viz">
+                    <div class="sound-bar-el" style="height:3px"></div>
+                    <div class="sound-bar-el" style="height:6px"></div>
+                    <div class="sound-bar-el" style="height:4px"></div>
+                    <div class="sound-bar-el" style="height:10px"></div>
+                    <div class="sound-bar-el" style="height:5px"></div>
+                    <div class="sound-bar-el" style="height:8px"></div>
+                    <div class="sound-bar-el" style="height:3px"></div>
+                </div>
+                <button class="sound-toggle-btn" id="sound-btn" onclick="toggleSound()">ON</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">Control Panel</h2>
+            <div class="controls">
+                <div class="control-group">
+                    <label class="control-label">Pedestrian Crossing</label>
+                    <div class="button-group">
+                        <button onclick="pedButtonPress('ns')">🚶 Cross NS</button>
+                        <button onclick="pedButtonPress('ew')">🚶 Cross EW</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label class="control-label">Override Controls</label>
+                    <div class="button-group">
+                        <button class="emergency" id="em-btn" onclick="toggleEmergency()">🚨 Emergency</button>
+                        <button class="special" id="vip-btn" onclick="toggleVIP()">👑 VIP Route</button>
+                        <button class="orange" id="rail-btn" onclick="toggleRailCrossing()">🚆 Rail Crossing</button>
+                        <button class="reset" onclick="resetSystem()">↻ Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vac-panel">
+                <div class="vac-title">🚗 Vehicle-Actuated Control <span class="vac-mode-badge">VAC ON</span></div>
+                <div class="vac-row">
+                    <div class="vac-label">NS <span>↕</span></div>
+                    <div class="vac-input-wrap">
+                        <input class="vac-input" type="number" id="ns-cars" min="0" max="50" value="5" oninput="updateVAC()">
+                        <div class="vac-bar-bg"><div class="vac-bar-fill ns" id="ns-bar" style="width:10%"></div></div>
+                    </div>
+                </div>
+                <div class="vac-row">
+                    <div class="vac-label">EW <span>↔</span></div>
+                    <div class="vac-input-wrap">
+                        <input class="vac-input" type="number" id="ew-cars" min="0" max="50" value="5" oninput="updateVAC()">
+                        <div class="vac-bar-bg"><div class="vac-bar-fill ew" id="ew-bar" style="width:10%"></div></div>
+                    </div>
+                </div>
+                <div class="vac-status" id="vac-status">Enter car counts — green time adjusts automatically</div>
+            </div>
+
+            <div class="fsm-diagram">
+                <h2 class="panel-title">FSM State</h2>
+                <div class="state-info">
+                    <div class="current-state" id="current-state">NS_GREEN</div>
+                    <div class="state-description" id="state-desc">North-South traffic flowing</div>
+                    <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-grid">
+        <div class="panel">
+            <h2 class="panel-title">Special Conditions</h2>
+            <div class="special-grid">
+                <div class="condition-toggle" id="night-toggle" onclick="toggleCondition('night')">
+                    <span class="ct-icon">🌙</span><span class="ct-label">Night Mode</span><span class="ct-dot"></span>
+                </div>
+                <div class="condition-toggle blue" id="weather-toggle" onclick="toggleCondition('weather')">
+                    <span class="ct-icon">🌧️</span><span class="ct-label">Bad Weather</span><span class="ct-dot"></span>
+                </div>
+                <div class="condition-toggle purple" id="blocked-ns-toggle" onclick="toggleCondition('blockedNS')">
+                    <span class="ct-icon">🚧</span><span class="ct-label">NS Blocked</span><span class="ct-dot"></span>
+                </div>
+                <div class="condition-toggle purple" id="blocked-ew-toggle" onclick="toggleCondition('blockedEW')">
+                    <span class="ct-icon">🚧</span><span class="ct-label">EW Blocked</span><span class="ct-dot"></span>
+                </div>
+                <div class="condition-toggle" id="fault-toggle" onclick="toggleCondition('fault')">
+                    <span class="ct-icon">⚠️</span><span class="ct-label">System Fault</span><span class="ct-dot"></span>
+                </div>
+                <div class="condition-toggle blue" id="siren-toggle" onclick="toggleCondition('siren')">
+                    <span class="ct-icon">🔔</span><span class="ct-label">Siren Detect</span><span class="ct-dot"></span>
+                </div>
+            </div>
+            <div class="info-box">
+                <div><span style="color:var(--neon-yellow)">Night</span> — reduced cycles, blink on empty</div>
+                <div><span style="color:var(--neon-blue)">Weather</span> — +40% yellow (VLSI safety margin)</div>
+                <div><span style="color:var(--neon-purple)">Blocked</span> — skip phase, reallocate priority</div>
+                <div><span style="color:var(--neon-yellow)">Fault</span> — all-red flash fail-safe mode</div>
+                <div><span style="color:var(--neon-blue)">Siren</span> — RF/acoustic emergency trigger</div>
+                <div><span style="color:var(--neon-orange)">Rail</span> — external system all-red hold</div>
+                <div><span style="color:var(--neon-purple)">VIP</span> — priority NS green override</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">FSM Transition Log</h2>
+            <div class="log-panel" id="log-panel">
+                <div class="log-entry"><span class="log-time">0.00s</span><span class="log-msg green">→ NS_GREEN · System initialized</span></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2 class="panel-title">VLSI FSM Graph</h2>
+            <div class="fsm-graph-wrap" id="fsm-graph"></div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>ECE Student Portfolio · SystemVerilog VLSI Traffic Light Controller</p>
+    <div class="tech-stack">
+        <span class="tech-badge">SystemVerilog</span>
+        <span class="tech-badge">FSM Design</span>
+        <span class="tech-badge">VLSI</span>
+        <span class="tech-badge">VAC</span>
+        <span class="tech-badge">All-Red Buffer</span>
+        <span class="tech-badge">Starvation Guard</span>
+        <span class="tech-badge">Web Audio API</span>
+    </div>
+</footer>
+
+<script>
+// ─── FSM STATES ─────────────────────────────────────────────────────────────
+const S = {
+    NS_GREEN:0, NS_YELLOW:1, ALL_RED_1:2,
+    EW_GREEN:3, EW_YELLOW:4, ALL_RED_2:5,
+    PED_NS:6, PED_EW:7,
+    EMERGENCY:8, FAULT:9, NIGHT_BLINK:10
+};
+const STATE_NAMES = ['NS_GREEN','NS_YELLOW','ALL_RED_BUF','EW_GREEN','EW_YELLOW','ALL_RED_BUF','PED_NS','PED_EW','EMERGENCY','FAULT','NIGHT_BLINK'];
+const STATE_DESC  = [
+    'North-South traffic flowing',
+    'NS slowing — prepare to stop',
+    'All-red safety buffer (VLSI)',
+    'East-West traffic flowing',
+    'EW slowing — prepare to stop',
+    'All-red safety buffer (VLSI)',
+    'Pedestrians crossing N↕S',
+    'Pedestrians crossing E↔W',
+    '🚨 Emergency — all lanes cleared',
+    '⚠️ FAULT — fail-safe all-red flash',
+    '🌙 Night — low traffic blink'
+];
+const STATE_COLORS = ['green','yellow','red','green','yellow','red','blue','blue','red','yellow','purple'];
+
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+const CFG = {
+    MIN_GREEN:3000, MAX_GREEN:12000, MAX_CARS:50,
+    YELLOW_BASE:2000, PED_TIME:4000,
+    ALL_RED_BUF:600, MAX_WAIT:3
+};
+
+let StateTimes = [5000,2000,600,5000,2000,600,4000,4000,99999,99999,1500];
+
+// ─── SIM STATE ───────────────────────────────────────────────────────────────
+let cur = S.NS_GREEN, stateTimer=0, simTime=0, cycles=0;
+let pedNS=false, pedEW=false;
+let emergencyOn=false, vipOn=false, railOn=false;
+let nightMode=false, badWeather=false, blockedNS=false, blockedEW=false, faultOn=false, sirenOn=false;
+let nsWait=0, ewWait=0;
+let nsCars=5, ewCars=5;
+let prevState=-1;
+
+// ─── WEB AUDIO ───────────────────────────────────────────────────────────────
+let actx=null, soundOn=true;
+let activeOscs=[], activeGains=[];
+
+function ensureAudio(){
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+}
+function stopAll(){
+    activeGains.forEach(g=>{ try{ g.gain.setTargetAtTime(0,actx.currentTime,0.06); }catch(e){} });
+    setTimeout(()=>{ activeOscs.forEach(o=>{ try{o.stop();}catch(e){} }); activeOscs=[]; activeGains=[]; }, 250);
+}
+function mkOsc(type,freq){ const o=actx.createOscillator(); o.type=type; o.frequency.value=freq; return o; }
+function mkGain(val){ const g=actx.createGain(); g.gain.value=val; g.connect(actx.destination); return g; }
+function startOsc(o,g){ o.connect(g); o.start(); activeOscs.push(o); activeGains.push(g); }
+
+function vizSet(h,col){
+    const bars=document.querySelectorAll('.sound-bar-el');
+    bars.forEach((b,i)=>{ b.style.height=(h[i]||2)+'px'; if(col) b.style.background=col; });
+}
+
+// 🟢 GREEN — dual detuned sines with slow LFO wobble. Hypnotic, open, flowing.
+function playGreen(){
+    if(!soundOn||!actx) return; stopAll();
+    const g=mkGain(0); g.gain.linearRampToValueAtTime(0.11,actx.currentTime+0.7);
+    const o1=mkOsc('sine',220), o2=mkOsc('sine',220.7);
+    const g1=actx.createGain(); g1.gain.value=0.6; o1.connect(g1); g1.connect(g);
+    const g2=actx.createGain(); g2.gain.value=0.4; o2.connect(g2); g2.connect(g);
+    const lfo=mkOsc('sine',0.35); const lg=actx.createGain(); lg.gain.value=2.2;
+    lfo.connect(lg); lg.connect(o1.frequency); lfo.start(); activeOscs.push(lfo);
+    o1.start(); o2.start(); activeOscs.push(o1,o2); activeGains.push(g);
+    document.getElementById('sound-label').textContent='Green — flowing binaural hum';
+    vizSet([3,6,10,14,11,7,3],'var(--neon-green)');
+}
+
+// 🟡 YELLOW — descending tri-wave ticks slowing to silence. Clock-like urgency.
+function playYellow(){
+    if(!soundOn||!actx) return; stopAll();
+    let tick=0; const maxTick=6;
+    const masterG=mkGain(0.18); activeGains.push(masterG);
+    function doTick(){
+        if(!soundOn||tick>=maxTick) return;
+        const o=mkOsc('triangle', 560 - tick*48);
+        const g=actx.createGain(); g.gain.setValueAtTime(0.22,actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.22);
+        o.connect(g); g.connect(masterG); o.start(); o.stop(actx.currentTime+0.28);
+        activeOscs.push(o);
+        const h=[4,7,12,16,12,7,4].map(v=>v*(1-(tick/maxTick)*0.55));
+        vizSet(h,'var(--neon-yellow)'); tick++;
+        setTimeout(doTick, 360+tick*30);
+    }
+    doTick();
+    document.getElementById('sound-label').textContent='Yellow — descending ticks';
+}
+
+// 🔴 RED — satisfying deep thud, sub-bass decay. "Stop." definitive.
+function playRed(){
+    if(!soundOn||!actx) return; stopAll();
+    const g=mkGain(0.32); activeGains.push(g);
+    g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+1.4);
+    const o=mkOsc('sine',80); o.frequency.exponentialRampToValueAtTime(35,actx.currentTime+1.0);
+    o.connect(g); o.start(); o.stop(actx.currentTime+1.6); activeOscs.push(o);
+    // second harmonic punch
+    const o2=mkOsc('sine',160); const g2=mkGain(0.12); g2.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.4);
+    o2.connect(g2); o2.start(); o2.stop(actx.currentTime+0.5); activeOscs.push(o2); activeGains.push(g2);
+    document.getElementById('sound-label').textContent='Red — deep sub-bass stop';
+    vizSet([14,18,20,18,12,6,2],'var(--neon-red)');
+    setTimeout(()=>vizSet([2,2,2,2,2,2,2]),900);
+}
+
+// 🚨 EMERGENCY — sawtooth siren sweep, impossible to ignore.
+function playEmergency(){
+    if(!soundOn||!actx) return; stopAll();
+    const g=mkGain(0.22); activeGains.push(g);
+    const o=mkOsc('sawtooth',500); o.connect(g); o.start(); activeOscs.push(o);
+    const lfo=mkOsc('sine',2.8); const lg=actx.createGain(); lg.gain.value=260;
+    lfo.connect(lg); lg.connect(o.frequency); lfo.start(); activeOscs.push(lfo);
+    document.getElementById('sound-label').textContent='🚨 Emergency siren sweeping';
+    vizSet([9,14,20,20,20,14,9],'var(--neon-red)');
+}
+
+// 🚶 PEDESTRIAN — ascending chime beeps. Recognizable, friendly.
+function playPed(){
+    if(!soundOn||!actx) return; stopAll();
+    let i=0;
+    function beep(){
+        if(!soundOn||i>=9) return;
+        const o=mkOsc('sine',800+i*55);
+        const g=mkGain(0); g.gain.linearRampToValueAtTime(0.18,actx.currentTime+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+0.14);
+        o.connect(g); o.start(); o.stop(actx.currentTime+0.18);
+        activeOscs.push(o); activeGains.push(g);
+        vizSet([2,4,6,9,12,9,6].map(v=>v*(0.5+i/18)),'var(--neon-blue)');
+        i++; setTimeout(beep,430);
+    }
+    beep();
+    document.getElementById('sound-label').textContent='Pedestrian — ascending beeps';
+}
+
+// ⚠️ FAULT — discordant square buzz with rapid LFO. Unmistakably wrong.
+function playFault(){
+    if(!soundOn||!actx) return; stopAll();
+    const g=mkGain(0.18); activeGains.push(g);
+    const o=mkOsc('square',115); o.connect(g); o.start(); activeOscs.push(o);
+    const lfo=mkOsc('square',7); const lg=actx.createGain(); lg.gain.value=55;
+    lfo.connect(lg); lg.connect(o.frequency); lfo.start(); activeOscs.push(lfo);
+    document.getElementById('sound-label').textContent='⚠️ Fault — discordant buzz';
+    vizSet([10,16,20,16,10,16,20],'var(--neon-yellow)');
+}
+
+// 🌙 NIGHT — whisper-quiet slow sine pulse. Almost nothing.
+function playNight(){
+    if(!soundOn||!actx) return; stopAll();
+    const g=mkGain(0); g.gain.linearRampToValueAtTime(0.05,actx.currentTime+0.6); activeGains.push(g);
+    const o=mkOsc('sine',100); o.connect(g); o.start(); activeOscs.push(o);
+    document.getElementById('sound-label').textContent='Night mode — whisper pulse';
+    vizSet([2,2,3,3,2,2,1],'var(--neon-blue)');
+}
+
+function playForState(state){
+    if(!soundOn) return; ensureAudio();
+    if(faultOn){ playFault(); return; }
+    if(nightMode && state===S.NIGHT_BLINK){ playNight(); return; }
+    switch(state){
+        case S.NS_GREEN: case S.EW_GREEN: playGreen(); break;
+        case S.NS_YELLOW: case S.EW_YELLOW: playYellow(); break;
+        case S.ALL_RED_1: case S.ALL_RED_2: playRed(); break;
+        case S.PED_NS: case S.PED_EW: playPed(); break;
+        case S.EMERGENCY: playEmergency(); break;
+        case S.FAULT: playFault(); break;
+        default: playRed();
+    }
+}
+
+function toggleSound(){
+    soundOn=!soundOn;
+    const btn=document.getElementById('sound-btn');
+    if(!soundOn){ stopAll(); btn.textContent='OFF'; btn.classList.add('muted'); document.getElementById('sound-label').textContent='Audio muted'; vizSet([2,2,2,2,2,2,2]); }
+    else{ btn.textContent='ON'; btn.classList.remove('muted'); ensureAudio(); playForState(cur); }
+}
+
+// ─── VAC ─────────────────────────────────────────────────────────────────────
+function calcGreen(cars){
+    const c=Math.min(Math.max(cars,0),CFG.MAX_CARS);
+    return Math.round(CFG.MIN_GREEN+(c/CFG.MAX_CARS)*(CFG.MAX_GREEN-CFG.MIN_GREEN));
+}
+function updateVAC(){
+    nsCars=parseInt(document.getElementById('ns-cars').value)||0;
+    ewCars=parseInt(document.getElementById('ew-cars').value)||0;
+    const wm=badWeather?1.4:1, nm=nightMode?0.5:1;
+    StateTimes[S.NS_GREEN]  =Math.round(calcGreen(nsCars)*nm);
+    StateTimes[S.EW_GREEN]  =Math.round(calcGreen(ewCars)*nm);
+    StateTimes[S.NS_YELLOW] =Math.round(CFG.YELLOW_BASE*wm);
+    StateTimes[S.EW_YELLOW] =Math.round(CFG.YELLOW_BASE*wm);
+    StateTimes[S.ALL_RED_1] =StateTimes[S.ALL_RED_2]=CFG.ALL_RED_BUF;
+    StateTimes[S.PED_NS]=StateTimes[S.PED_EW]=CFG.PED_TIME;
+    StateTimes[S.EMERGENCY]=StateTimes[S.FAULT]=99999;
+    StateTimes[S.NIGHT_BLINK]=1500;
+
+    const nsr=Math.min(nsCars/CFG.MAX_CARS,1)*100;
+    const ewr=Math.min(ewCars/CFG.MAX_CARS,1)*100;
+    document.getElementById('ns-bar').style.width=nsr+'%';
+    document.getElementById('ew-bar').style.width=ewr+'%';
+
+    const nsT=(StateTimes[S.NS_GREEN]/1000).toFixed(1);
+    const ewT=(StateTimes[S.EW_GREEN]/1000).toFixed(1);
+    let note='';
+    if(nsCars===0&&ewCars===0) note=' · Skip all (empty)';
+    else if(nsCars>ewCars*1.5) note=' · NS priority ↕';
+    else if(ewCars>nsCars*1.5) note=' · EW priority ↔';
+    else note=' · Balanced';
+    if(badWeather) note+=' · +40% yellow';
+    if(nightMode)  note+=' · Night ×0.5';
+    document.getElementById('vac-status').innerHTML=`NS: <span>${nsT}s</span> | EW: <span>${ewT}s</span>${note}`;
+}
+
+// ─── DISPLAY ─────────────────────────────────────────────────────────────────
+function updateDisplay(){
+    document.querySelectorAll('.light').forEach(l=>{ l.classList.remove('active','blink'); });
+    document.querySelectorAll('.ped-icon').forEach(i=>i.classList.remove('walk'));
+
+    if(faultOn){
+        ['ns-red','ew-red'].forEach(id=>document.getElementById(id).classList.add('active','blink'));
+    } else if(nightMode && cur===S.NIGHT_BLINK){
+        ['ns-yellow','ew-yellow'].forEach(id=>document.getElementById(id).classList.add('active','blink'));
+    } else {
+        const map = {
+            [S.NS_GREEN]:  [['ns-green'],['ew-red']],
+            [S.NS_YELLOW]: [['ns-yellow'],['ew-red']],
+            [S.ALL_RED_1]: [['ns-red','ew-red'],[]],
+            [S.EW_GREEN]:  [['ew-green'],['ns-red']],
+            [S.EW_YELLOW]: [['ew-yellow'],['ns-red']],
+            [S.ALL_RED_2]: [['ns-red','ew-red'],[]],
+            [S.PED_NS]:    [['ns-red','ew-red'],[]],
+            [S.PED_EW]:    [['ns-red','ew-red'],[]],
+            [S.EMERGENCY]: [['ns-red','ew-red'],[]],
+        };
+        if(map[cur]) map[cur][0].concat(map[cur][1]).forEach(id=>{ if(id) document.getElementById(id)&&document.getElementById(id).classList.add('active'); });
+        if(cur===S.PED_NS) document.getElementById('ped-ns').classList.add('walk');
+        if(cur===S.PED_EW) document.getElementById('ped-ew').classList.add('walk');
+    }
+
+    document.getElementById('current-state').textContent = STATE_NAMES[cur];
+    document.getElementById('state-desc').textContent    = STATE_DESC[cur];
+    const prog=(stateTimer/StateTimes[cur])*100;
+    document.getElementById('timer-fill').style.width=Math.min(prog,100)+'%';
+    document.getElementById('sim-time').textContent=(simTime/1000).toFixed(2)+'s';
+    document.getElementById('cycle-count').textContent=cycles;
+
+    const nsEl=document.getElementById('ns-starve'), ewEl=document.getElementById('ew-starve');
+    nsEl.textContent=nsWait>=CFG.MAX_WAIT?'STARVED!':nsWait>1?'WAITING':'OK';
+    nsEl.className='status-value'+(nsWait>=CFG.MAX_WAIT?' alert':nsWait>1?' warn':'');
+    ewEl.textContent=ewWait>=CFG.MAX_WAIT?'STARVED!':ewWait>1?'WAITING':'OK';
+    ewEl.className='status-value'+(ewWait>=CFG.MAX_WAIT?' alert':ewWait>1?' warn':'');
+
+    const sysEl=document.getElementById('sys-status');
+    if(faultOn)         { sysEl.textContent='FAULT';      sysEl.className='status-value alert'; }
+    else if(emergencyOn||sirenOn) { sysEl.textContent='EMERGENCY'; sysEl.className='status-value alert'; }
+    else if(railOn)     { sysEl.textContent='RAIL HOLD';  sysEl.className='status-value warn'; }
+    else if(vipOn)      { sysEl.textContent='VIP ACTIVE'; sysEl.className='status-value warn'; }
+    else if(nightMode)  { sysEl.textContent='NIGHT MODE'; sysEl.className='status-value warn'; }
+    else if(badWeather) { sysEl.textContent='BAD WEATHER';sysEl.className='status-value warn'; }
+    else                { sysEl.textContent='NOMINAL';    sysEl.className='status-value'; }
+
+    updateFSMGraph();
+}
+
+// ─── FSM TRANSITIONS (full VLSI logic) ───────────────────────────────────────
+function nextState(){
+    if(faultOn)            return S.FAULT;
+    if(emergencyOn||sirenOn) return S.EMERGENCY;
+    if(railOn)             return S.ALL_RED_1;
+    if(vipOn && cur!==S.NS_GREEN) return S.NS_GREEN;
+    if(nightMode && nsCars===0 && ewCars===0) return S.NIGHT_BLINK;
+
+    switch(cur){
+        case S.NS_GREEN:
+            ewWait++;
+            if(blockedNS){ addLog('NS blocked — skip phase','purple'); return S.ALL_RED_1; }
+            return S.NS_YELLOW;
+        case S.NS_YELLOW:
+            return S.ALL_RED_1;
+        case S.ALL_RED_1:
+            if(pedEW)  return S.PED_EW;
+            if(ewWait>=CFG.MAX_WAIT){ addLog('⚡ Anti-starvation: forcing EW green','orange'); return S.EW_GREEN; }
+            if(blockedEW){ addLog('EW blocked — skip phase','purple'); return S.NS_GREEN; }
+            if(ewCars===0 && nsCars>0){ addLog('VAC: EW empty — skip EW','yellow'); return S.NS_GREEN; }
+            return S.EW_GREEN;
+        case S.EW_GREEN:
+            nsWait++;
+            if(blockedEW){ addLog('EW blocked — skip phase','purple'); return S.ALL_RED_2; }
+            return S.EW_YELLOW;
+        case S.EW_YELLOW:
+            return S.ALL_RED_2;
+        case S.ALL_RED_2:
+            if(pedNS)  return S.PED_NS;
+            if(nsWait>=CFG.MAX_WAIT){ addLog('⚡ Anti-starvation: forcing NS green','orange'); return S.NS_GREEN; }
+            if(blockedNS){ addLog('NS blocked — skip phase','purple'); return S.EW_GREEN; }
+            if(nsCars===0 && ewCars>0){ addLog('VAC: NS empty — skip NS','yellow'); return S.EW_GREEN; }
+            return S.NS_GREEN;
+        case S.PED_NS: pedNS=false; nsWait=0; return S.NS_GREEN;
+        case S.PED_EW: pedEW=false; ewWait=0; return S.EW_GREEN;
+        case S.EMERGENCY: return (emergencyOn||sirenOn)?S.EMERGENCY:S.NS_GREEN;
+        case S.FAULT:     return faultOn?S.FAULT:S.NS_GREEN;
+        case S.NIGHT_BLINK:
+            if(!nightMode) return S.NS_GREEN;
+            if(nsCars>0||ewCars>0) return S.NS_GREEN;
+            return S.NIGHT_BLINK;
+        default: return S.NS_GREEN;
+    }
+}
+
+// ─── SIM LOOP ────────────────────────────────────────────────────────────────
+function simulate(){
+    stateTimer+=16; simTime+=16;
+    if(stateTimer>=StateTimes[cur]){
+        const nx=nextState();
+        if(nx!==cur){
+            cur=nx; stateTimer=0; cycles++;
+            if(cur===S.NS_GREEN) nsWait=0;
+            if(cur===S.EW_GREEN) ewWait=0;
+            addLog(`→ ${STATE_NAMES[cur]} · ${STATE_DESC[cur]}`, STATE_COLORS[cur]||'');
+            playForState(cur);
+        }
+    }
+    if(cur!==prevState){ prevState=cur; updateDisplay(); }
+    else{
+        const prog=(stateTimer/StateTimes[cur])*100;
+        document.getElementById('timer-fill').style.width=Math.min(prog,100)+'%';
+        document.getElementById('sim-time').textContent=(simTime/1000).toFixed(2)+'s';
+    }
+    requestAnimationFrame(simulate);
+}
+
+// ─── CONTROLS ────────────────────────────────────────────────────────────────
+function pedButtonPress(dir){
+    ensureAudio();
+    if(dir==='ns'){ pedNS=true; addLog('🚶 Ped request: NS crossing','blue'); }
+    else          { pedEW=true; addLog('🚶 Ped request: EW crossing','blue'); }
+}
+function toggleEmergency(){
+    ensureAudio(); emergencyOn=!emergencyOn;
+    const b=document.getElementById('em-btn'); b.classList.toggle('active-btn',emergencyOn);
+    if(emergencyOn){ cur=S.EMERGENCY; stateTimer=0; playEmergency(); addLog('🚨 EMERGENCY OVERRIDE','red'); }
+    else addLog('Emergency cleared','green');
+    updateDisplay();
+}
+function toggleVIP(){
+    ensureAudio(); vipOn=!vipOn;
+    document.getElementById('vip-btn').classList.toggle('active-btn',vipOn);
+    addLog(vipOn?'👑 VIP route — NS green priority':'VIP cleared', vipOn?'purple':'green');
+    updateDisplay();
+}
+function toggleRailCrossing(){
+    ensureAudio(); railOn=!railOn;
+    document.getElementById('rail-btn').classList.toggle('active-btn',railOn);
+    if(railOn){ cur=S.ALL_RED_1; stateTimer=0; playRed(); addLog('🚆 Rail crossing — all-red hold','orange'); }
+    else addLog('Rail cleared','green');
+    updateDisplay();
+}
+function toggleCondition(type){
+    ensureAudio();
+    switch(type){
+        case 'night':
+            nightMode=!nightMode;
+            document.getElementById('night-toggle').classList.toggle('on',nightMode);
+            document.body.classList.toggle('night-mode',nightMode);
+            addLog(nightMode?'🌙 Night mode ON':'Night mode OFF', nightMode?'yellow':'green');
+            break;
+        case 'weather':
+            badWeather=!badWeather;
+            document.getElementById('weather-toggle').classList.toggle('on',badWeather);
+            addLog(badWeather?'🌧️ Bad weather — +40% yellow':'Weather normal', badWeather?'blue':'green');
+            break;
+        case 'blockedNS':
+            blockedNS=!blockedNS;
+            document.getElementById('blocked-ns-toggle').classList.toggle('on',blockedNS);
+            addLog(blockedNS?'🚧 NS blocked — will skip phase':'NS cleared', blockedNS?'purple':'green');
+            break;
+        case 'blockedEW':
+            blockedEW=!blockedEW;
+            document.getElementById('blocked-ew-toggle').classList.toggle('on',blockedEW);
+            addLog(blockedEW?'🚧 EW blocked — will skip phase':'EW cleared', blockedEW?'purple':'green');
+            break;
+        case 'fault':
+            faultOn=!faultOn;
+            document.getElementById('fault-toggle').classList.toggle('on',faultOn);
+            document.body.classList.toggle('fault-mode',faultOn);
+            if(faultOn){ cur=S.FAULT; stateTimer=0; playFault(); addLog('⚠️ SYSTEM FAULT — fail-safe','yellow'); }
+            else addLog('Fault cleared','green');
+            break;
+        case 'siren':
+            sirenOn=!sirenOn;
+            document.getElementById('siren-toggle').classList.toggle('on',sirenOn);
+            if(sirenOn){ cur=S.EMERGENCY; stateTimer=0; playEmergency(); addLog('🔔 Siren detected — emergency','blue'); }
+            else addLog('Siren cleared','green');
+            break;
+    }
+    updateVAC(); updateDisplay();
+}
+function resetSystem(){
+    cur=S.NS_GREEN; stateTimer=0; simTime=0; cycles=0;
+    pedNS=pedEW=emergencyOn=vipOn=railOn=false;
+    nightMode=badWeather=blockedNS=blockedEW=faultOn=sirenOn=false;
+    nsWait=ewWait=0;
+    document.body.classList.remove('night-mode','fault-mode');
+    ['night-toggle','weather-toggle','blocked-ns-toggle','blocked-ew-toggle','fault-toggle','siren-toggle'].forEach(id=>document.getElementById(id).classList.remove('on'));
+    ['em-btn','vip-btn','rail-btn'].forEach(id=>document.getElementById(id).classList.remove('active-btn'));
+    clearLog(); addLog('↻ System reset — all conditions cleared','green');
+    updateVAC(); updateDisplay(); stopAll();
+    setTimeout(()=>playForState(S.NS_GREEN), 300);
+}
+
+// ─── LOG ─────────────────────────────────────────────────────────────────────
+function addLog(msg, cls){
+    const p=document.getElementById('log-panel');
+    const t=(simTime/1000).toFixed(2)+'s';
+    const d=document.createElement('div'); d.className='log-entry';
+    d.innerHTML=`<span class="log-time">${t}</span><span class="log-msg ${cls||''}">${msg}</span>`;
+    p.insertBefore(d,p.firstChild);
+    while(p.children.length>45) p.removeChild(p.lastChild);
+}
+function clearLog(){ document.getElementById('log-panel').innerHTML=''; }
+
+// ─── FSM GRAPH ───────────────────────────────────────────────────────────────
+const FSM_NODES=[
+    {k:S.NS_GREEN,l:'NS_GREEN →',c:'#39ff14'},
+    {k:S.NS_YELLOW,l:'NS_YELLOW →',c:'#ffea00'},
+    {k:S.ALL_RED_1,l:'ALL_RED_BUF →',c:'#ff073a'},
+    {k:S.EW_GREEN,l:'EW_GREEN →',c:'#39ff14'},
+    {k:S.EW_YELLOW,l:'EW_YELLOW →',c:'#ffea00'},
+    {k:S.ALL_RED_2,l:'ALL_RED_BUF →',c:'#ff073a'},
+    {k:S.PED_NS,l:'PED_NS ⟲',c:'#00d9ff'},
+    {k:S.PED_EW,l:'PED_EW ⟲',c:'#00d9ff'},
+    {k:S.EMERGENCY,l:'EMERGENCY ⟲',c:'#ff073a'},
+    {k:S.FAULT,l:'FAULT ⟲',c:'#ffea00'},
+    {k:S.NIGHT_BLINK,l:'NIGHT_BLINK ⟲',c:'#b026ff'},
+];
+function updateFSMGraph(){
+    document.getElementById('fsm-graph').innerHTML=FSM_NODES.map(n=>{
+        const a=n.k===cur;
+        const s=a?`color:${n.c};font-weight:bold;text-shadow:0 0 8px ${n.c};`:'color:#3a3a3a;';
+        return `<div style="${s}">[${n.l}]${a?'  ◀ ACTIVE':''}</div>`;
+    }).join('');
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+updateVAC(); updateDisplay();
+document.addEventListener('click',()=>{ if(!actx){ ensureAudio(); setTimeout(()=>playForState(cur),100); } },{once:true});
+simulate();
+</script>
+</body>
+</html>
