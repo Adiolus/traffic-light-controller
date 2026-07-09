@@ -3,7 +3,10 @@
 // Description : 4-way intersection traffic light controller (FSM based)
 //               Supports NS/EW vehicle phases, pedestrian crossing requests,
 //               an all-red safety clearance interval between conflicting
-//               phases, and a highest-priority emergency-vehicle override.
+//               phases, a highest-priority emergency-vehicle override, and
+//               optional Vehicle Actuated Control (VAC): if a direction has
+//               no car present when it would normally receive green, that
+//               phase is skipped and the other direction gets green instead.
 // Author      : ECE Student Portfolio Project
 // Notes       : Moore machine. All timing parameters are exposed at the
 //               module port so a testbench (or a different target FPGA
@@ -21,13 +24,22 @@ module traffic_light_controller #(
     parameter int EW_YELLOW_TIME = 2_000_000,   // 2 s
     parameter int ALL_RED_TIME   =   600_000,   // 0.6 s safety clearance
     parameter int PED_WALK_TIME  = 4_000_000,   // 4 s
-    parameter int EMERGENCY_TIME = 3_000_000    // 3 s minimum hold
+    parameter int EMERGENCY_TIME = 3_000_000,   // 3 s minimum hold
+
+    // Vehicle Actuated Control: when 1, an empty direction (no car sensed)
+    // is skipped in favor of the other direction. When 0, the FSM always
+    // alternates NS/EW on a fixed timer regardless of ns_present/ew_present,
+    // which also makes it safe to tie those two inputs off if no vehicle
+    // sensors are wired up.
+    parameter bit ENABLE_VAC     = 1
 ) (
     input  logic       clk,          // System clock
     input  logic       rst_n,        // Active-low asynchronous reset
     input  logic       ped_btn_ns,   // Pedestrian button, North-South crossing
     input  logic       ped_btn_ew,   // Pedestrian button, East-West crossing
     input  logic       emergency,    // Emergency vehicle sensor (level, active-high)
+    input  logic       ns_present,   // Vehicle sensor: a car is waiting on NS approach
+    input  logic       ew_present,   // Vehicle sensor: a car is waiting on EW approach
 
     output logic [2:0] ns_light,     // North-South light: bit2=Red bit1=Yellow bit0=Green
     output logic [2:0] ew_light,     // East-West  light: bit2=Red bit1=Yellow bit0=Green
@@ -146,15 +158,29 @@ module traffic_light_controller #(
 
                 NS_YELLOW: if (counter >= time_limit) next_state = ALL_RED_1;
 
-                ALL_RED_1: if (counter >= time_limit)
-                               next_state = ped_req_ew ? PED_EW : EW_GREEN;
+                ALL_RED_1: if (counter >= time_limit) begin
+                               if (ped_req_ew)
+                                   next_state = PED_EW;
+                               else if (ENABLE_VAC && !ew_present && ns_present)
+                                   // VAC: nobody waiting on EW, NS has demand -> skip EW phase
+                                   next_state = NS_GREEN;
+                               else
+                                   next_state = EW_GREEN;
+                           end
 
                 EW_GREEN:  if (counter >= time_limit) next_state = EW_YELLOW;
 
                 EW_YELLOW: if (counter >= time_limit) next_state = ALL_RED_2;
 
-                ALL_RED_2: if (counter >= time_limit)
-                               next_state = ped_req_ns ? PED_NS : NS_GREEN;
+                ALL_RED_2: if (counter >= time_limit) begin
+                               if (ped_req_ns)
+                                   next_state = PED_NS;
+                               else if (ENABLE_VAC && !ns_present && ew_present)
+                                   // VAC: nobody waiting on NS, EW has demand -> skip NS phase
+                                   next_state = EW_GREEN;
+                               else
+                                   next_state = NS_GREEN;
+                           end
 
                 PED_NS:    if (counter >= time_limit) next_state = NS_GREEN;
 

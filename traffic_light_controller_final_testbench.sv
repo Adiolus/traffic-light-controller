@@ -25,6 +25,7 @@ module traffic_light_controller_tb;
     logic       rst_n;
     logic       ped_btn_ns, ped_btn_ew;
     logic       emergency;
+    logic       ns_present, ew_present;
     logic [2:0] ns_light, ew_light;
     logic       ped_walk_ns, ped_walk_ew;
 
@@ -41,13 +42,16 @@ module traffic_light_controller_tb;
         .EW_YELLOW_TIME (EW_YELLOW_TIME),
         .ALL_RED_TIME   (ALL_RED_TIME),
         .PED_WALK_TIME  (PED_WALK_TIME),
-        .EMERGENCY_TIME (EMERGENCY_TIME)
+        .EMERGENCY_TIME (EMERGENCY_TIME),
+        .ENABLE_VAC     (1)
     ) dut (
         .clk         (clk),
         .rst_n       (rst_n),
         .ped_btn_ns  (ped_btn_ns),
         .ped_btn_ew  (ped_btn_ew),
         .emergency   (emergency),
+        .ns_present  (ns_present),
+        .ew_present  (ew_present),
         .ns_light    (ns_light),
         .ew_light    (ew_light),
         .ped_walk_ns (ped_walk_ns),
@@ -91,6 +95,8 @@ module traffic_light_controller_tb;
         ped_btn_ns = 0;
         ped_btn_ew = 0;
         emergency  = 0;
+        ns_present = 1;   // default: cars present on both approaches
+        ew_present = 1;   // (so VAC never skips unless a test says otherwise)
         repeat (3) @(posedge clk);
         rst_n = 1;
         @(posedge clk);
@@ -170,11 +176,43 @@ module traffic_light_controller_tb;
         run_cycles(EMERGENCY_TIME + 2);
         check(dut.current_state == dut.NS_GREEN, "must return to NS_GREEN once emergency clears and timer expires");
 
-        // Test 5: randomized soak test with the safety checker running
+        // Test 6: Vehicle Actuated Control - EW has no car, NS does -> EW phase is skipped
+        reset_dut();
+        ew_present = 0;                                  // nobody waiting on EW
+        run_cycles(NS_GREEN_TIME + 2);
+        check(dut.current_state == dut.NS_YELLOW, "VAC: NS_GREEN should still time out normally into NS_YELLOW");
+        run_cycles(NS_YELLOW_TIME + 2);
+        check(dut.current_state == dut.ALL_RED_1, "VAC: NS_YELLOW should time out into ALL_RED_1");
+        run_cycles(ALL_RED_TIME + 2);
+        check(dut.current_state == dut.NS_GREEN,
+              "VAC: with ew_present=0 and ns_present=1, ALL_RED_1 should skip straight back to NS_GREEN");
+
+        // Test 7: VAC does not skip when a pedestrian request is pending,
+        // even if the vehicle sensor for that direction is empty
+        reset_dut();
+        ew_present = 0;
+        run_cycles(NS_GREEN_TIME / 2);
+        pulse_button(ped_btn_ew);
+        run_cycles(NS_GREEN_TIME);
+        run_cycles(NS_YELLOW_TIME + ALL_RED_TIME + 3);
+        check(dut.current_state == dut.PED_EW,
+              "VAC: a pending pedestrian request must win over a VAC skip");
+
+        // Test 8: with ENABLE_VAC's effect disabled by tying both sensors
+        // high, behavior must be identical to the original fixed-timer flow
+        reset_dut();
+        run_cycles(NS_GREEN_TIME + 2);
+        check(dut.current_state == dut.NS_YELLOW, "VAC tied high: normal NS_GREEN timeout unaffected");
+        run_cycles(NS_YELLOW_TIME + ALL_RED_TIME + 4);
+        check(dut.current_state == dut.EW_GREEN, "VAC tied high: ALL_RED_1 proceeds to EW_GREEN as before");
+
+        // Test 9: randomized soak test with the safety checker running
         reset_dut();
         for (int i = 0; i < 500; i++) begin
             if ($urandom_range(0, 20) == 0) pulse_button(ped_btn_ns);
             if ($urandom_range(0, 20) == 0) pulse_button(ped_btn_ew);
+            if ($urandom_range(0, 30) == 0) ns_present = ~ns_present;
+            if ($urandom_range(0, 30) == 0) ew_present = ~ew_present;
             if ($urandom_range(0, 100) == 0) begin
                 emergency = 1;
                 run_cycles($urandom_range(1, 15));
