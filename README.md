@@ -80,21 +80,6 @@ traffic-light-controller/
 └── visualization/
     └── visualization.html                           # browser-based FSM/timing visualizer
 ```
-> `PROJECT_EXPLAINED.md` is a personal interview-prep study document, kept
-> locally and listed in `.gitignore` — it is intentionally not part of the
-> public repo structure above.
-
-## How to Run
-Any SystemVerilog-capable simulator works. Example with Icarus Verilog:
-```bash
-iverilog -g2012 -o sim_out rtl/traffic_light_controller_final_design.sv sim/traffic_light_controller_final_testbench.sv
-vvp sim_out
-```
-Example with Verilator (lint + simulate):
-```bash
-verilator --binary -Wall rtl/traffic_light_controller_final_design.sv sim/traffic_light_controller_final_testbench.sv --top-module traffic_light_controller_tb
-./obj_dir/Vtraffic_light_controller_tb
-```
 
 ## Simulation
 The testbench overrides the real-world timing parameters (5 s, 2 s, etc.)
@@ -110,21 +95,6 @@ runs in a few thousand clock cycles instead of tens of millions. It checks:
 8. A 500-cycle randomized soak test (also randomizing the vehicle-present
    signals) with a continuous safety assertion that NS and EW are never both
    green/yellow at the same time
-
-A VCD waveform (`traffic_light_controller_tb.vcd`) is produced for viewing
-in GTKWave or a similar tool.
-
-## Future Improvements
-- On-chip debouncing/synchronizer stage for the raw pedestrian buttons and
-  vehicle sensors (currently assumed pre-debounced)
-- A "night flashing yellow" low-traffic mode
-- A fault/watchdog state for stuck-sensor or invalid-state recovery
-- Anti-starvation logic so VAC can't indefinitely favor one direction if the
-  other direction's sensor is stuck low
-- Align the browser visualization's remaining extra concepts (a dedicated
-  `FAULT` state, `NIGHT_BLINK` mode) with the RTL, or trim the visualization
-  down to only what the RTL actually implements
-
 ## Technologies Used
 - SystemVerilog (IEEE 1800), synthesizable RTL subset
 - FSM design (Moore machine, two-process style: sequential + combinational)
