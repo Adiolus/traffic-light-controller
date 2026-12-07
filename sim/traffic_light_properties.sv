@@ -71,7 +71,7 @@ module traffic_light_properties #(
         end
 
         p4_exit: assert property (@(posedge clk) disable iff (!rst_n)
-            lamp == YELLOW |=> lamp inside {YELLOW, RED}) else fail("P4 exit");
+            lamp == YELLOW |=> (lamp == YELLOW || lamp == RED)) else fail("P4 exit");
         p4_bound: assert property (@(posedge clk) disable iff (!rst_n)
             yellow_age >= YELLOW_CYCLES |-> lamp == RED) else fail("P4 bound");
         c4: cover property (@(posedge clk) disable iff (!rst_n)
