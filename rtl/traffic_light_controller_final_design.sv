@@ -31,7 +31,8 @@ module traffic_light_controller #(
     // alternates NS/EW on a fixed timer regardless of ns_present/ew_present,
     // which also makes it safe to tie those two inputs off if no vehicle
     // sensors are wired up.
-    parameter bit ENABLE_VAC     = 1
+    parameter bit ENABLE_VAC     = 1,
+    parameter bit EMERG_YELLOW_FIRST = 1
 ) (
     input  logic       clk,          // System clock
     input  logic       rst_n,        // Active-low asynchronous reset
@@ -85,7 +86,7 @@ module traffic_light_controller #(
     // for FPGA LUT/FF usage once this is instantiated many times or ported
     // to a smaller device.
     function automatic int max2(input int a, input int b);
-        return (a > b) ? a : b;
+        max2 = (a > b) ? a : b;
     endfunction
 
     localparam int MAX_TIME = max2(
@@ -99,7 +100,33 @@ module traffic_light_controller #(
     logic [CNT_W-1:0] counter;
     logic [CNT_W-1:0] time_limit;
 
-    // Pedestrian request latches + edge-detect sync registers
+    // Independent two-flop synchronisers for asynchronous input levels.
+    (* ASYNC_REG = "TRUE" *) logic emergency_meta, emergency_sync;
+    (* ASYNC_REG = "TRUE" *) logic ns_present_meta, ns_present_sync;
+    (* ASYNC_REG = "TRUE" *) logic ew_present_meta, ew_present_sync;
+    (* ASYNC_REG = "TRUE" *) logic ped_btn_ns_meta, ped_btn_ns_sync;
+    (* ASYNC_REG = "TRUE" *) logic ped_btn_ew_meta, ped_btn_ew_sync;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            {emergency_sync, emergency_meta} <= '0;
+            {ns_present_sync, ns_present_meta} <= '0;
+            {ew_present_sync, ew_present_meta} <= '0;
+            {ped_btn_ns_sync, ped_btn_ns_meta} <= '0;
+            {ped_btn_ew_sync, ped_btn_ew_meta} <= '0;
+        end else begin
+            {emergency_sync, emergency_meta} <= {emergency_meta, emergency};
+            {ns_present_sync, ns_present_meta} <= {ns_present_meta, ns_present};
+            {ew_present_sync, ew_present_meta} <= {ew_present_meta, ew_present};
+            {ped_btn_ns_sync, ped_btn_ns_meta} <= {ped_btn_ns_meta, ped_btn_ns};
+            {ped_btn_ew_sync, ped_btn_ew_meta} <= {ped_btn_ew_meta, ped_btn_ew};
+        end
+    end
+
+    logic emergency_pending;
+    wire emergency_active = emergency_sync || emergency_pending;
+
+    // Pedestrian request latches and synchronised button history
     logic ped_req_ns, ped_req_ew;
     logic ped_btn_ns_prev, ped_btn_ew_prev;
 
@@ -108,6 +135,7 @@ module traffic_light_controller #(
     // -------------------------------------------------------------------
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
+            emergency_pending <= 1'b0;
             current_state    <= NS_GREEN;
             counter           <= '0;
             ped_req_ns        <= 1'b0;
@@ -116,30 +144,32 @@ module traffic_light_controller #(
             ped_btn_ew_prev   <= 1'b0;
         end else begin
             current_state <= next_state;
+            // Finish clearance even when the synchronised pulse has ended.
+            emergency_pending <= EMERG_YELLOW_FIRST && emergency_active
+                                 && next_state != EMERGENCY;
 
             // Reload the timer any cycle a state transition is occurring;
             // otherwise keep counting up towards time_limit.
             if (current_state != next_state)
                 counter <= '0;
-            else
+            else if (counter < time_limit)
                 counter <= counter + 1'b1;
 
-            // 2-FF style edge detection on the raw pedestrian buttons.
-            // (Buttons are assumed already debounced/synchronized upstream;
-            // see README "Future Improvements" for on-chip debouncing.)
-            ped_btn_ns_prev <= ped_btn_ns;
-            ped_btn_ew_prev <= ped_btn_ew;
+            // Detect rising edges after both synchroniser stages.
+            ped_btn_ns_prev <= ped_btn_ns_sync;
+            ped_btn_ew_prev <= ped_btn_ew_sync;
 
-            if (ped_btn_ns && !ped_btn_ns_prev)
-                ped_req_ns <= 1'b1;
-            if (ped_btn_ew && !ped_btn_ew_prev)
-                ped_req_ew <= 1'b1;
 
-            // Clear the request once its crossing phase is actually granted
-            if (current_state == PED_NS)
+            // Consume requests on entry only. A new edge during WALK queues
+            // another visit, including a press for the same crosswalk.
+            if (next_state == PED_NS && current_state != PED_NS)
                 ped_req_ns <= 1'b0;
-            if (current_state == PED_EW)
+            else if (ped_btn_ns_sync && !ped_btn_ns_prev)
+                ped_req_ns <= 1'b1;
+            if (next_state == PED_EW && current_state != PED_EW)
                 ped_req_ew <= 1'b0;
+            else if (ped_btn_ew_sync && !ped_btn_ew_prev)
+                ped_req_ew <= 1'b1;
         end
     end
 
@@ -149,9 +179,18 @@ module traffic_light_controller #(
     always_comb begin
         next_state = current_state;  // default: hold state (avoids latches)
 
-        if (emergency) begin
-            // Emergency pre-empts every other phase immediately.
+        if (!EMERG_YELLOW_FIRST && emergency_sync) begin
             next_state = EMERGENCY;
+        end else if (EMERG_YELLOW_FIRST && emergency_active) begin
+            case (current_state)
+                NS_GREEN:  next_state = NS_YELLOW;
+                EW_GREEN:  next_state = EW_YELLOW;
+                NS_YELLOW: if (counter >= time_limit) next_state = ALL_RED_1;
+                EW_YELLOW: if (counter >= time_limit) next_state = ALL_RED_2;
+                ALL_RED_1, ALL_RED_2:
+                           if (counter >= time_limit) next_state = EMERGENCY;
+                default:   next_state = EMERGENCY; // PED phases already show red
+            endcase
         end else begin
             unique case (current_state)
                 NS_GREEN:  if (counter >= time_limit) next_state = NS_YELLOW;
@@ -161,7 +200,7 @@ module traffic_light_controller #(
                 ALL_RED_1: if (counter >= time_limit) begin
                                if (ped_req_ew)
                                    next_state = PED_EW;
-                               else if (ENABLE_VAC && !ew_present && ns_present)
+                               else if (ENABLE_VAC && !ped_req_ns && !ew_present_sync && ns_present_sync)
                                    // VAC: nobody waiting on EW, NS has demand -> skip EW phase
                                    next_state = NS_GREEN;
                                else
@@ -175,7 +214,7 @@ module traffic_light_controller #(
                 ALL_RED_2: if (counter >= time_limit) begin
                                if (ped_req_ns)
                                    next_state = PED_NS;
-                               else if (ENABLE_VAC && !ns_present && ew_present)
+                               else if (ENABLE_VAC && !ped_req_ew && !ns_present_sync && ew_present_sync)
                                    // VAC: nobody waiting on NS, EW has demand -> skip NS phase
                                    next_state = EW_GREEN;
                                else
@@ -186,7 +225,7 @@ module traffic_light_controller #(
 
                 PED_EW:    if (counter >= time_limit) next_state = EW_GREEN;
 
-                EMERGENCY: if (counter >= time_limit && !emergency)
+                EMERGENCY: if (counter >= time_limit && !emergency_sync)
                                next_state = NS_GREEN;
 
                 default:   next_state = NS_GREEN;

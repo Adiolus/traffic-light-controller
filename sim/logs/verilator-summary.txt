@@ -1,0 +1,18 @@
+START mode=1 seed=1
+PASS mode=1 seed=1 soak=20000 checks=88457 errors=0
+START mode=1 seed=17
+PASS mode=1 seed=17 soak=20000 checks=88457 errors=0
+START mode=1 seed=2026
+PASS mode=1 seed=2026 soak=20000 checks=88457 errors=0
+START mode=0 seed=1
+PASS mode=0 seed=1 soak=20000 checks=88145 errors=0
+START mode=0 seed=17
+PASS mode=0 seed=17 soak=20000 checks=88145 errors=0
+START mode=0 seed=2026
+PASS mode=0 seed=2026 soak=20000 checks=88145 errors=0
+mode=1 states 9/9 (100.0%) holes=[]
+mode=1 edges 26/26 (100.0%) holes=[]
+mode=1 demand 32/32 (100.0%) holes=[]
+mode=0 states 9/9 (100.0%) holes=[]
+mode=0 edges 30/30 (100.0%) holes=[]
+mode=0 demand 32/32 (100.0%) holes=[]

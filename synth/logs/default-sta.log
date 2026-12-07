@@ -1,0 +1,50 @@
+OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Startpoint: _357_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _366_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _357_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.479    0.479 ^ _357_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.957    1.437 ^ _184_/Y (sky130_fd_sc_hd__nor4bb_1)
+   0.294    1.730 v _189_/Y (sky130_fd_sc_hd__o31ai_1)
+   0.192    1.922 ^ _198_/Y (sky130_fd_sc_hd__nand2_1)
+   0.070    1.992 v _199_/Y (sky130_fd_sc_hd__a211oi_1)
+   0.149    2.141 v _200_/Y (sky130_fd_sc_hd__a2bb2oi_1)
+   0.291    2.432 v _210_/X (sky130_fd_sc_hd__o31a_1)
+   0.154    2.586 ^ _215_/Y (sky130_fd_sc_hd__o21ai_0)
+   0.083    2.669 v _221_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.265    2.934 ^ _229_/Y (sky130_fd_sc_hd__a211oi_1)
+   0.378    3.312 v _235_/Y (sky130_fd_sc_hd__o22ai_1)
+   0.473    3.785 v _246_/X (sky130_fd_sc_hd__or3b_1)
+   0.167    3.952 ^ _256_/Y (sky130_fd_sc_hd__a31oi_1)
+   0.073    4.025 v _260_/Y (sky130_fd_sc_hd__nor2_1)
+   0.163    4.189 v _261_/Y (sky130_fd_sc_hd__a21boi_0)
+   0.748    4.936 v _279_/X (sky130_fd_sc_hd__a2111o_1)
+   0.271    5.207 ^ _295_/Y (sky130_fd_sc_hd__nor3b_1)
+   0.004    5.211 ^ _366_/D (sky130_fd_sc_hd__dfrtp_1)
+            5.211   data arrival time
+
+1000.000 1000.000   clock clk (rise edge)
+   0.000 1000.000   clock network delay (ideal)
+   0.000 1000.000   clock reconvergence pessimism
+         1000.000 ^ _366_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.092  999.908   library setup time
+          999.908   data required time
+-----------------------------------------------------------
+          999.908   data required time
+           -5.211   data arrival time
+-----------------------------------------------------------
+          994.697   slack (MET)
+
+
+worst slack 994.697
