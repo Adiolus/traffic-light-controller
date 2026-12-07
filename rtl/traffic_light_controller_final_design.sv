@@ -159,16 +159,17 @@ module traffic_light_controller #(
             ped_btn_ns_prev <= ped_btn_ns_sync;
             ped_btn_ew_prev <= ped_btn_ew_sync;
 
-            if (ped_btn_ns_sync && !ped_btn_ns_prev)
-                ped_req_ns <= 1'b1;
-            if (ped_btn_ew_sync && !ped_btn_ew_prev)
-                ped_req_ew <= 1'b1;
 
-            // Clear the request once its crossing phase is actually granted
-            if (current_state == PED_NS)
+            // Consume requests on entry only. A new edge during WALK queues
+            // another visit, including a press for the same crosswalk.
+            if (next_state == PED_NS && current_state != PED_NS)
                 ped_req_ns <= 1'b0;
-            if (current_state == PED_EW)
+            else if (ped_btn_ns_sync && !ped_btn_ns_prev)
+                ped_req_ns <= 1'b1;
+            if (next_state == PED_EW && current_state != PED_EW)
                 ped_req_ew <= 1'b0;
+            else if (ped_btn_ew_sync && !ped_btn_ew_prev)
+                ped_req_ew <= 1'b1;
         end
     end
 
@@ -199,7 +200,7 @@ module traffic_light_controller #(
                 ALL_RED_1: if (counter >= time_limit) begin
                                if (ped_req_ew)
                                    next_state = PED_EW;
-                               else if (ENABLE_VAC && !ew_present_sync && ns_present_sync)
+                               else if (ENABLE_VAC && !ped_req_ns && !ew_present_sync && ns_present_sync)
                                    // VAC: nobody waiting on EW, NS has demand -> skip EW phase
                                    next_state = NS_GREEN;
                                else
@@ -213,7 +214,7 @@ module traffic_light_controller #(
                 ALL_RED_2: if (counter >= time_limit) begin
                                if (ped_req_ns)
                                    next_state = PED_NS;
-                               else if (ENABLE_VAC && !ns_present_sync && ew_present_sync)
+                               else if (ENABLE_VAC && !ped_req_ew && !ns_present_sync && ew_present_sync)
                                    // VAC: nobody waiting on NS, EW has demand -> skip NS phase
                                    next_state = EW_GREEN;
                                else

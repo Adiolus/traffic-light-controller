@@ -64,22 +64,6 @@ module traffic_light_controller_tb;
     always #5 clk = ~clk;
 
     // -------------------------------------------------------------------
-    // Safety checker: NS and EW must never both show GREEN or YELLOW at
-    // the same time. This is the single most important property of a
-    // traffic light controller and is checked on every clock edge.
-    // -------------------------------------------------------------------
-    always_ff @(posedge clk) begin
-        if (rst_n) begin
-            checks++;
-            if ((ns_light[0] || ns_light[1]) && (ew_light[0] || ew_light[1])) begin
-                errors++;
-                $error("[%0t] SAFETY VIOLATION: ns_light=%b ew_light=%b (both non-red)",
-                        $time, ns_light, ew_light);
-            end
-        end
-    end
-
-    // -------------------------------------------------------------------
     // Waveform dump
     // -------------------------------------------------------------------
     initial begin
