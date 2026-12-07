@@ -86,7 +86,7 @@ module traffic_light_controller #(
     // for FPGA LUT/FF usage once this is instantiated many times or ported
     // to a smaller device.
     function automatic int max2(input int a, input int b);
-        return (a > b) ? a : b;
+        max2 = (a > b) ? a : b;
     endfunction
 
     localparam int MAX_TIME = max2(

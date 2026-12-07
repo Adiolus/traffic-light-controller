@@ -1,0 +1,1100 @@
+
+
+1. Executing Verilog-2005 frontend: rtl/traffic_light_controller_final_design.sv
+Parsing SystemVerilog input from `rtl/traffic_light_controller_final_design.sv' to AST representation.
+Generating RTLIL representation for module `\traffic_light_controller'.
+Successfully finished Verilog frontend.
+Parameter \NS_GREEN_TIME = 20
+Parameter \NS_YELLOW_TIME = 8
+Parameter \EW_GREEN_TIME = 17
+Parameter \EW_YELLOW_TIME = 6
+Parameter \ALL_RED_TIME = 4
+Parameter \PED_WALK_TIME = 16
+Parameter \EMERGENCY_TIME = 12
+
+2. Executing AST frontend in derive mode using pre-parsed AST for module `\traffic_light_controller'.
+Parameter \NS_GREEN_TIME = 20
+Parameter \NS_YELLOW_TIME = 8
+Parameter \EW_GREEN_TIME = 17
+Parameter \EW_YELLOW_TIME = 6
+Parameter \ALL_RED_TIME = 4
+Parameter \PED_WALK_TIME = 16
+Parameter \EMERGENCY_TIME = 12
+Generating RTLIL representation for module `$paramod$b6aac5401cbb22192ad4a58a9ce656c4e12d0f7d\traffic_light_controller'.
+
+3. Executing HIERARCHY pass (managing design hierarchy).
+
+3.1. Analyzing design hierarchy..
+Top module:  \traffic_light_controller
+
+3.2. Analyzing design hierarchy..
+Top module:  \traffic_light_controller
+Removed 0 unused modules.
+
+4. Executing PROC pass (convert processes to netlists).
+
+4.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$rtl/traffic_light_controller_final_design.sv:110$62 in module traffic_light_controller.
+Marked 4 switch rules as full_case in process $proc$rtl/traffic_light_controller_final_design.sv:136$65 in module traffic_light_controller.
+Marked 19 switch rules as full_case in process $proc$rtl/traffic_light_controller_final_design.sv:0$83 in module traffic_light_controller.
+Removed a total of 0 dead cases.
+
+4.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 14 redundant assignments.
+Promoted 6 assignments to connections.
+
+4.4. Executing PROC_INIT pass (extract init attributes).
+
+4.5. Executing PROC_ARST pass (detect async resets in processes).
+Found async reset \rst_n in `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+Found async reset \rst_n in `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+
+4.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 1 switch.
+<suppressed ~26 debug messages>
+
+4.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+     1/5: { $0\ped_btn_ew_sync[0:0] $0\ped_btn_ew_meta[0:0] }
+     2/5: { $0\ped_btn_ns_sync[0:0] $0\ped_btn_ns_meta[0:0] }
+     3/5: { $0\ew_present_sync[0:0] $0\ew_present_meta[0:0] }
+     4/5: { $0\ns_present_sync[0:0] $0\ns_present_meta[0:0] }
+     5/5: { $0\emergency_sync[0:0] $0\emergency_meta[0:0] }
+Creating decoders for process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+     1/7: $0\ped_btn_ew_prev[0:0]
+     2/7: $0\ped_btn_ns_prev[0:0]
+     3/7: $0\emergency_pending[0:0]
+     4/7: $0\current_state[3:0]
+     5/7: $0\ped_req_ew[0:0]
+     6/7: $0\ped_req_ns[0:0]
+     7/7: $0\counter[4:0]
+Creating decoders for process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$83'.
+     1/20: $20\next_state[3:0]
+     2/20: $19\next_state[3:0]
+     3/20: $18\next_state[3:0]
+     4/20: $17\next_state[3:0]
+     5/20: $16\next_state[3:0]
+     6/20: $15\next_state[3:0]
+     7/20: $14\next_state[3:0]
+     8/20: $13\next_state[3:0]
+     9/20: $12\next_state[3:0]
+    10/20: $11\next_state[3:0]
+    11/20: $10\next_state[3:0]
+    12/20: $9\next_state[3:0]
+    13/20: $8\next_state[3:0]
+    14/20: $7\next_state[3:0]
+    15/20: $6\next_state[3:0]
+    16/20: $5\next_state[3:0]
+    17/20: $4\next_state[3:0]
+    18/20: $3\next_state[3:0]
+    19/20: $2\next_state[3:0]
+    20/20: $1\next_state[3:0]
+Creating decoders for process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$110'.
+     1/1: { $1\time_limit[4:0] $1\ns_light[2:0] $1\ped_walk_ew[0:0] $1\ped_walk_ns[0:0] $1\ew_light[2:0] }
+
+4.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+No latch inferred for signal `\traffic_light_controller.\next_state' from process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$83'.
+No latch inferred for signal `\traffic_light_controller.\ns_light' from process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$110'.
+No latch inferred for signal `\traffic_light_controller.\ew_light' from process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$110'.
+No latch inferred for signal `\traffic_light_controller.\ped_walk_ns' from process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$110'.
+No latch inferred for signal `\traffic_light_controller.\ped_walk_ew' from process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$110'.
+No latch inferred for signal `\traffic_light_controller.\time_limit' from process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$110'.
+
+4.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\traffic_light_controller.\emergency_meta' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$441' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\emergency_sync' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$446' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ns_present_meta' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$451' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ns_present_sync' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$456' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ew_present_meta' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$461' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ew_present_sync' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$466' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ped_btn_ns_meta' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$471' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ped_btn_ns_sync' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$476' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ped_btn_ew_meta' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$481' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ped_btn_ew_sync' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+  created $adff cell `$procdff$486' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\current_state' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+  created $adff cell `$procdff$491' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\counter' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+  created $adff cell `$procdff$496' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\emergency_pending' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+  created $adff cell `$procdff$501' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ped_req_ns' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+  created $adff cell `$procdff$506' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ped_req_ew' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+  created $adff cell `$procdff$511' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ped_btn_ns_prev' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+  created $adff cell `$procdff$516' with positive edge clock and positive level reset.
+Creating register for signal `\traffic_light_controller.\ped_btn_ew_prev' using process `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+  created $adff cell `$procdff$521' with positive edge clock and positive level reset.
+
+4.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:110$62'.
+Found and cleaned up 6 empty switches in `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+Removing empty process `traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:136$65'.
+Found and cleaned up 20 empty switches in `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$83'.
+Removing empty process `traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$83'.
+Found and cleaned up 1 empty switch in `\traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$110'.
+Removing empty process `traffic_light_controller.$proc$rtl/traffic_light_controller_final_design.sv:0$110'.
+Cleaned up 27 empty switches.
+
+4.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+<suppressed ~62 debug messages>
+
+5. Executing SYNTH pass.
+
+5.1. Executing HIERARCHY pass (managing design hierarchy).
+
+5.1.1. Analyzing design hierarchy..
+Top module:  \traffic_light_controller
+
+5.1.2. Analyzing design hierarchy..
+Top module:  \traffic_light_controller
+Removed 0 unused modules.
+
+5.2. Executing PROC pass (convert processes to netlists).
+
+5.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Removed a total of 0 dead cases.
+
+5.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.2.4. Executing PROC_INIT pass (extract init attributes).
+
+5.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+5.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+
+5.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+
+5.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+
+5.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.3. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+Removed 19 unused cells and 179 unused wires.
+<suppressed ~20 debug messages>
+
+5.5. Executing CHECK pass (checking for obvious problems).
+Checking module traffic_light_controller...
+Found and reported 0 problems.
+
+5.6. Executing OPT pass (performing simple optimizations).
+
+5.6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+<suppressed ~105 debug messages>
+Removed a total of 35 cells.
+
+5.6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 2/2 on $mux $procmux$134.
+    dead port 1/2 on $mux $procmux$137.
+    dead port 2/2 on $mux $procmux$147.
+    dead port 1/2 on $mux $procmux$150.
+    dead port 2/2 on $mux $procmux$161.
+    dead port 1/2 on $mux $procmux$164.
+    dead port 1/2 on $mux $procmux$178.
+    dead port 2/2 on $mux $procmux$180.
+    dead port 2/2 on $mux $procmux$182.
+    dead port 1/2 on $mux $procmux$185.
+    dead port 2/2 on $mux $procmux$198.
+    dead port 2/2 on $mux $procmux$200.
+    dead port 1/2 on $mux $procmux$203.
+    dead port 2/2 on $mux $procmux$215.
+    dead port 1/2 on $mux $procmux$218.
+    dead port 2/2 on $mux $procmux$231.
+    dead port 1/2 on $mux $procmux$234.
+    dead port 2/2 on $mux $procmux$248.
+    dead port 1/2 on $mux $procmux$251.
+    dead port 1/2 on $mux $procmux$268.
+    dead port 2/2 on $mux $procmux$270.
+    dead port 2/2 on $mux $procmux$272.
+    dead port 1/2 on $mux $procmux$275.
+    dead port 2/2 on $mux $procmux$291.
+    dead port 2/2 on $mux $procmux$293.
+    dead port 1/2 on $mux $procmux$296.
+    dead port 2/2 on $mux $procmux$311.
+    dead port 1/2 on $mux $procmux$314.
+    dead port 2/2 on $mux $procmux$330.
+    dead port 1/2 on $mux $procmux$333.
+    dead port 2/2 on $mux $procmux$350.
+    dead port 1/2 on $mux $procmux$353.
+    dead port 1/2 on $mux $procmux$370.
+    dead port 2/2 on $mux $procmux$380.
+    dead port 2/2 on $mux $procmux$382.
+    dead port 2/2 on $mux $procmux$393.
+    dead port 2/2 on $mux $procmux$395.
+    dead port 2/2 on $mux $procmux$407.
+    dead port 2/2 on $mux $procmux$409.
+    dead port 2/2 on $mux $procmux$422.
+Removed 40 multiplexer ports.
+<suppressed ~4 debug messages>
+
+5.6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 0 changes.
+
+5.6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+5.6.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+Removed 0 unused cells and 75 unused wires.
+<suppressed ~1 debug messages>
+
+5.6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+5.6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 0 changes.
+
+5.6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.6.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.6.16. Finished OPT passes. (There is nothing left to do.)
+
+5.7. Executing FSM pass (extract and optimize FSM).
+
+5.7.1. Executing FSM_DETECT pass (finding FSMs in design).
+Not marking traffic_light_controller.current_state as FSM state register:
+    Users of register don't seem to benefit from recoding.
+
+5.7.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+5.7.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+5.7.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.7.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+5.7.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+5.7.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+5.7.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+5.8. Executing OPT pass (performing simple optimizations).
+
+5.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+5.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 0 changes.
+
+5.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$511 ($adff) from module traffic_light_controller (D = $0\ped_req_ew[0:0], Q = \ped_req_ew).
+Adding EN signal on $procdff$506 ($adff) from module traffic_light_controller (D = $0\ped_req_ns[0:0], Q = \ped_req_ns).
+Adding EN signal on $procdff$496 ($adff) from module traffic_light_controller (D = $0\counter[4:0], Q = \counter).
+
+5.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+<suppressed ~3 debug messages>
+
+5.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+5.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 0 changes.
+
+5.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.8.16. Finished OPT passes. (There is nothing left to do.)
+
+5.9. Executing WREDUCE pass (reducing word size of cells).
+Removed top 28 address bits (of 32) from memory init port traffic_light_controller.$auto$mem.cc:328:emit$114 ($auto$proc_rom.cc:155:do_switch$112).
+Removed top 1 bits (of 4) from port B of cell traffic_light_controller.$procmux$148_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell traffic_light_controller.$procmux$183_CMP0 ($eq).
+Removed top 2 bits (of 4) from mux cell traffic_light_controller.$procmux$175 ($mux).
+Removed top 1 bits (of 4) from port B of cell traffic_light_controller.$procmux$162_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell traffic_light_controller.$eq$rtl/traffic_light_controller_final_design.sv:165$73 ($eq).
+Removed top 1 bits (of 4) from port B of cell traffic_light_controller.$ne$rtl/traffic_light_controller_final_design.sv:165$74 ($ne).
+Removed top 1 bits (of 4) from port B of cell traffic_light_controller.$eq$rtl/traffic_light_controller_final_design.sv:169$78 ($eq).
+Removed top 1 bits (of 4) from port B of cell traffic_light_controller.$ne$rtl/traffic_light_controller_final_design.sv:169$79 ($ne).
+Removed top 1 bits (of 4) from port B of cell traffic_light_controller.$procmux$232_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell traffic_light_controller.$procmux$249_CMP0 ($eq).
+Removed top 2 bits (of 4) from mux cell traffic_light_controller.$procmux$265 ($mux).
+Removed top 2 bits (of 4) from port B of cell traffic_light_controller.$procmux$273_CMP0 ($eq).
+Removed top 1 bits (of 4) from mux cell traffic_light_controller.$procmux$289 ($mux).
+Removed top 3 bits (of 4) from port B of cell traffic_light_controller.$procmux$331_CMP0 ($eq).
+Removed top 1 bits (of 4) from wire traffic_light_controller.$11\next_state[3:0].
+Removed top 2 bits (of 4) from wire traffic_light_controller.$12\next_state[3:0].
+Removed top 2 bits (of 4) from wire traffic_light_controller.$17\next_state[3:0].
+
+5.10. Executing PEEPOPT pass (run peephole optimizers).
+
+5.11. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+5.12. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module traffic_light_controller:
+  creating $macc model for $add$rtl/traffic_light_controller_final_design.sv:156$72 ($add).
+  creating $alu model for $macc $add$rtl/traffic_light_controller_final_design.sv:156$72.
+  creating $alu model for $ge$rtl/traffic_light_controller_final_design.sv:188$86 ($ge): new $alu
+  creating $alu model for $lt$rtl/traffic_light_controller_final_design.sv:155$71 ($lt): merged with $ge$rtl/traffic_light_controller_final_design.sv:188$86.
+  creating $alu cell for $ge$rtl/traffic_light_controller_final_design.sv:188$86, $lt$rtl/traffic_light_controller_final_design.sv:155$71: $auto$alumacc.cc:495:replace_alu$535
+  creating $alu cell for $add$rtl/traffic_light_controller_final_design.sv:156$72: $auto$alumacc.cc:495:replace_alu$548
+  created 2 $alu and 0 $macc cells.
+
+5.13. Executing SHARE pass (SAT-based resource sharing).
+
+5.14. Executing OPT pass (performing simple optimizations).
+
+5.14.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+<suppressed ~1 debug messages>
+
+5.14.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.14.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+5.14.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 0 changes.
+
+5.14.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.14.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.14.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+5.14.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.14.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.14.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+5.14.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 0 changes.
+
+5.14.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.14.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.14.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.14.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.14.16. Finished OPT passes. (There is nothing left to do.)
+
+5.15. Executing MEMORY pass.
+
+5.15.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+5.15.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+5.15.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+5.15.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+5.15.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+Checking read port `$auto$proc_rom.cc:155:do_switch$112'[0] in module `\traffic_light_controller': no output FF found.
+Checking read port address `$auto$proc_rom.cc:155:do_switch$112'[0] in module `\traffic_light_controller': address FF has async set and/or reset, not supported.
+
+5.15.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.15.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+5.15.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+5.15.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.15.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+5.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.17. Executing OPT pass (performing simple optimizations).
+
+5.17.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+<suppressed ~3 debug messages>
+
+5.17.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.17.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.17.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+5.17.5. Finished fast OPT passes.
+
+5.18. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+Mapping memory $auto$proc_rom.cc:155:do_switch$112 in module \traffic_light_controller:
+  created 16 $dff cells and 0 static cells of width 13.
+  read interface: 0 $dff and 15 $mux cells.
+  write interface: 0 write mux blocks.
+
+5.19. Executing OPT pass (performing simple optimizations).
+
+5.19.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+<suppressed ~6 debug messages>
+
+5.19.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.19.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+5.19.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][3][2]$580:
+      Old ports: A=13'0011010000010, B=13'0010010000100, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$a$566
+      New ports: A=2'01, B=2'10, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$a$566 [2:1]
+      New connections: { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$a$566 [12:3] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$a$566 [0] } = { 3'001 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$a$566 [1] 7'0100000 }
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][3][1]$577:
+      Old ports: A=13'0010010000100, B=13'1000110000001, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564
+      New ports: A=2'10, B=2'01, Y={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [2] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [0] }
+      New connections: { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [12:3] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [1] } = { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [0] 1'0 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [2] 1'0 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [0] 6'100000 }
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][3][0]$574:
+      Old ports: A=13'1010000100100, B=13'0100001000100, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563
+      New ports: A=2'01, B=2'10, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563 [6:5]
+      New connections: { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563 [12:7] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563 [4:0] } = { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563 [5] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563 [6:5] 8'00000100 }
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][3][3]$583:
+      Old ports: A=13'1000010001100, B=13'1000010010100, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$b$567
+      New ports: A=2'01, B=2'10, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$b$567 [4:3]
+      New connections: { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$b$567 [12:5] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$b$567 [2:0] } = 11'10000100100
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][3][4]$586:
+      Old ports: A=13'0110010000100, B=13'1010010000100, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][2]$a$569
+      New ports: A=2'01, B=2'10, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][2]$a$569 [12:11]
+      New connections: $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][2]$a$569 [10:0] = 11'10010000100
+    Consolidated identical input bits for $mux cell $procmux$175:
+      Old ports: A=2'00, B=2'11, Y=$17\next_state[3:0]
+      New ports: A=1'0, B=1'1, Y=$17\next_state[3:0] [0]
+      New connections: $17\next_state[3:0] [1] = $17\next_state[3:0] [0]
+    Consolidated identical input bits for $mux cell $procmux$196:
+      Old ports: A={ 2'00 $17\next_state[3:0] }, B=4'0110, Y=$16\next_state[3:0]
+      New ports: A={ 1'0 $17\next_state[3:0] }, B=3'110, Y=$16\next_state[3:0] [2:0]
+      New connections: $16\next_state[3:0] [3] = 1'0
+    Consolidated identical input bits for $mux cell $procmux$265:
+      Old ports: A=2'11, B=2'00, Y=$12\next_state[3:0]
+      New ports: A=1'1, B=1'0, Y=$12\next_state[3:0] [0]
+      New connections: $12\next_state[3:0] [1] = $12\next_state[3:0] [0]
+  Optimizing cells in module \traffic_light_controller.
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][2]$568:
+      Old ports: A=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][2]$a$569, B=13'1010010000100, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][1]$a$560
+      New ports: A=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][2]$a$569 [12:11], B=2'10, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][1]$a$560 [12:11]
+      New connections: $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][1]$a$560 [10:0] = 11'10010000100
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$565:
+      Old ports: A=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$a$566, B=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$b$567, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558
+      New ports: A={ 4'0100 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$a$566 [2:1] }, B={ 2'10 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][1]$b$567 [4:3] 2'10 }, Y={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [12] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [10] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [4:1] }
+      New connections: { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [11] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [9:5] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [0] } = { 1'0 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [1] 5'01000 }
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$562:
+      Old ports: A=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563, B=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557
+      New ports: A={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563 [5] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563 [5] 1'0 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$a$563 [6:5] 2'10 }, B={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [0] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [2] 3'100 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [2] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][2][0]$b$564 [0] }, Y={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [12] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [10] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [7:5] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [2] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [0] }
+      New connections: { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [11] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [9:8] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [4:3] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [1] } = { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [6] 1'0 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [0] 3'000 }
+    Consolidated identical input bits for $mux cell $procmux$289:
+      Old ports: A={ 1'0 $12\next_state[3:0] }, B=3'111, Y=$11\next_state[3:0]
+      New ports: A={ 1'0 $12\next_state[3:0] [0] }, B=2'11, Y={ $11\next_state[3:0] [2] $11\next_state[3:0] [0] }
+      New connections: $11\next_state[3:0] [1] = $11\next_state[3:0] [0]
+  Optimizing cells in module \traffic_light_controller.
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][1]$559:
+      Old ports: A=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][1]$a$560, B=13'1010010000100, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$b$555
+      New ports: A=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][1]$a$560 [12:11], B=2'10, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$b$555 [12:11]
+      New connections: $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$b$555 [10:0] = 11'10010000100
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$556:
+      Old ports: A=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557, B=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558, Y=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554
+      New ports: A={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [12] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [10] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [7:5] 2'00 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [2] 1'0 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$a$557 [0] }, B={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [12] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [10] 3'100 $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][1][0]$b$558 [4:1] 1'0 }, Y={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [12] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [10] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [7:0] }
+      New connections: { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [11] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [9:8] } = { $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [6] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [1:0] }
+  Optimizing cells in module \traffic_light_controller.
+    Consolidated identical input bits for $mux cell $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$553:
+      Old ports: A=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554, B=$memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$b$555, Y={ \time_limit \ns_light \ped_walk_ew \ped_walk_ns \ew_light }
+      New ports: A={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [12] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [6] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [10] $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$a$554 [7:0] }, B={ $memory$auto$proc_rom.cc:155:do_switch$112$rdmux[0][0][0]$b$555 [12:11] 9'110000100 }, Y={ \time_limit [4:2] \ns_light \ped_walk_ew \ped_walk_ns \ew_light }
+      New connections: \time_limit [1:0] = \ew_light [1:0]
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 15 changes.
+
+5.19.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+<suppressed ~9 debug messages>
+Removed a total of 3 cells.
+
+5.19.6. Executing OPT_SHARE pass.
+
+5.19.7. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.19.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+Removed 0 unused cells and 23 unused wires.
+<suppressed ~1 debug messages>
+
+5.19.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+<suppressed ~2 debug messages>
+
+5.19.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.19.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+5.19.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 0 changes.
+
+5.19.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.19.14. Executing OPT_SHARE pass.
+
+5.19.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.19.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+5.19.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.19.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+5.19.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \traffic_light_controller..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+5.19.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \traffic_light_controller.
+Performed a total of 0 changes.
+
+5.19.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+Removed a total of 0 cells.
+
+5.19.22. Executing OPT_SHARE pass.
+
+5.19.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.19.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+
+5.19.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+
+5.19.26. Finished OPT passes. (There is nothing left to do.)
+
+5.20. Executing TECHMAP pass (map to technology primitives).
+
+5.20.1. Executing Verilog-2005 frontend: /tmp/eda/controller/usr/bin/../share/yosys/techmap.v
+Parsing Verilog input from `/tmp/eda/controller/usr/bin/../share/yosys/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `\$__div_mod_u'.
+Generating RTLIL representation for module `\$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `\$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_pmux'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Successfully finished Verilog frontend.
+
+5.20.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $adffe.
+Using extmapper simplemap for cells of type $reduce_or.
+Using extmapper simplemap for cells of type $logic_or.
+Using extmapper simplemap for cells of type $ne.
+Using extmapper simplemap for cells of type $logic_and.
+Using template $paramod$672a140277c71df8314410f22acc08d55222c3c7\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using template $paramod$b18e16801adf491a64caa0542270798e5d4ac6b6\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_and.
+Using template $paramod$4d45682f6d5f8751d24fc75184ef72226da353f7\_90_pmux for cells of type $pmux.
+Using template $paramod$95ab7b964273918a033d1324366ecc612d202989\_90_pmux for cells of type $pmux.
+Using extmapper simplemap for cells of type $adff.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000101 for cells of type $lcu.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $xor.
+No more expansions possible.
+<suppressed ~405 debug messages>
+
+5.21. Executing OPT pass (performing simple optimizations).
+
+5.21.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module traffic_light_controller.
+<suppressed ~105 debug messages>
+
+5.21.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\traffic_light_controller'.
+<suppressed ~222 debug messages>
+Removed a total of 74 cells.
+
+5.21.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+5.21.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \traffic_light_controller..
+Removed 12 unused cells and 191 unused wires.
+<suppressed ~13 debug messages>
+
+5.21.5. Finished fast OPT passes.
+
+5.22. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `traffic_light_controller'. Setting top module to traffic_light_controller.
+
+5.22.1. Analyzing design hierarchy..
+Top module:  \traffic_light_controller
+
+5.22.2. Analyzing design hierarchy..
+Top module:  \traffic_light_controller
+Removed 0 unused modules.
+
+5.23. Printing statistics.
+
+=== traffic_light_controller ===
+
+   Number of wires:                147
+   Number of wire bits:            421
+   Number of public wires:          31
+   Number of public wire bits:      49
+   Number of ports:                 11
+   Number of port bits:             15
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                302
+     $_AND_                         67
+     $_DFFE_PN0P_                    7
+     $_DFF_PN0_                     17
+     $_MUX_                         68
+     $_NOT_                         37
+     $_OR_                          93
+     $_XOR_                         13
+
+5.24. Executing CHECK pass (checking for obvious problems).
+Checking module traffic_light_controller...
+Found and reported 0 problems.
+
+6. Executing CHECK pass (checking for obvious problems).
+PASS no inferred latches (small)
+Checking module traffic_light_controller...
+Found and reported 0 problems.
+
+7. Executing DFFLIBMAP pass (mapping DFF cells to sequential cells from liberty file).
+  cell sky130_fd_sc_hd__dfxtp_1 (noninv, pins=3, area=20.02) is a direct match for cell type $_DFF_P_.
+  cell sky130_fd_sc_hd__dfrtn_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_NN0_.
+  cell sky130_fd_sc_hd__dfrtp_1 (noninv, pins=4, area=25.02) is a direct match for cell type $_DFF_PN0_.
+  cell sky130_fd_sc_hd__dfstp_2 (noninv, pins=4, area=26.28) is a direct match for cell type $_DFF_PN1_.
+  cell sky130_fd_sc_hd__edfxtp_1 (noninv, pins=4, area=30.03) is a direct match for cell type $_DFFE_PP_.
+  cell sky130_fd_sc_hd__dfbbn_1 (noninv, pins=6, area=32.53) is a direct match for cell type $_DFFSR_NNN_.
+  cell sky130_fd_sc_hd__dfbbp_1 (noninv, pins=6, area=32.53) is a direct match for cell type $_DFFSR_PNN_.
+  final dff cell mappings:
+    unmapped dff cell: $_DFF_N_
+    \sky130_fd_sc_hd__dfxtp_1 _DFF_P_ (.CLK( C), .D( D), .Q( Q));
+    \sky130_fd_sc_hd__dfrtn_1 _DFF_NN0_ (.CLK_N( C), .D( D), .Q( Q), .RESET_B( R));
+    unmapped dff cell: $_DFF_NN1_
+    unmapped dff cell: $_DFF_NP0_
+    unmapped dff cell: $_DFF_NP1_
+    \sky130_fd_sc_hd__dfrtp_1 _DFF_PN0_ (.CLK( C), .D( D), .Q( Q), .RESET_B( R));
+    \sky130_fd_sc_hd__dfstp_2 _DFF_PN1_ (.CLK( C), .D( D), .Q( Q), .SET_B( R));
+    unmapped dff cell: $_DFF_PP0_
+    unmapped dff cell: $_DFF_PP1_
+    unmapped dff cell: $_DFFE_NN_
+    unmapped dff cell: $_DFFE_NP_
+    unmapped dff cell: $_DFFE_PN_
+    \sky130_fd_sc_hd__edfxtp_1 _DFFE_PP_ (.CLK( C), .D( D), .DE( E), .Q( Q));
+    \sky130_fd_sc_hd__dfbbn_1 _DFFSR_NNN_ (.CLK_N( C), .D( D), .Q( Q), .Q_N(~Q), .RESET_B( R), .SET_B( S));
+    unmapped dff cell: $_DFFSR_NNP_
+    unmapped dff cell: $_DFFSR_NPN_
+    unmapped dff cell: $_DFFSR_NPP_
+    \sky130_fd_sc_hd__dfbbp_1 _DFFSR_PNN_ (.CLK( C), .D( D), .Q( Q), .Q_N(~Q), .RESET_B( R), .SET_B( S));
+    unmapped dff cell: $_DFFSR_PNP_
+    unmapped dff cell: $_DFFSR_PPN_
+    unmapped dff cell: $_DFFSR_PPP_
+
+7.1. Executing DFFLEGALIZE pass (convert FFs to types supported by the target).
+<suppressed ~24 debug messages>
+Mapping DFF cells in module `\traffic_light_controller':
+  mapped 24 $_DFF_PN0_ cells to \sky130_fd_sc_hd__dfrtp_1 cells.
+
+8. Executing ABC pass (technology mapping using ABC).
+
+8.1. Extracting gate netlist of module `\traffic_light_controller' to `<abc-temp-dir>/input.blif'..
+Extracted 285 gates and 306 wires to a netlist network with 19 inputs and 20 outputs.
+
+8.1.1. Executing ABC.
+Running ABC command: "<yosys-exe-dir>/yosys-abc" -s -f <abc-temp-dir>/abc.script 2>&1
+ABC: ABC command line: "source <abc-temp-dir>/abc.script".
+ABC: 
+ABC: + read_blif <abc-temp-dir>/input.blif 
+ABC: + read_lib -w /tmp/eda/sky130_fd_sc_hd__tt_025C_1v80.lib 
+ABC: Parsing finished successfully.  Parsing time =     0.09 sec
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_12" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_3" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_4" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_6" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__decap_8" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfbbn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfbbn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfbbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrtn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfrtp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfsbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfsbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfstp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfstp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfstp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dfxtp_4".
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__diode_2" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlclkp_1" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlclkp_2" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__dlclkp_4" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrbn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrbn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtn_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlrtp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxbn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxbn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxtn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxtn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxtn_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__dlxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__ebufn_8".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__edfxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__edfxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_0".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvn_8".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvp_1".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvp_2".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvp_4".
+ABC: Scl_LibertyReadGenlib() skipped three-state cell "sky130_fd_sc_hd__einvp_8".
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_bleeder_1" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_12" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_3" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_4" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_6" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__lpflow_decapkapwr_8" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__lpflow_inputisolatch_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfbbn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfbbn_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfbbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrtn_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfrtp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfsbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfsbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfstp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfstp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfstp_4".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sdfxtp_4".
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__sdlclkp_1" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__sdlclkp_2" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped cell "sky130_fd_sc_hd__sdlclkp_4" without logic function.
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxbp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_1".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_2".
+ABC: Scl_LibertyReadGenlib() skipped sequential cell "sky130_fd_sc_hd__sedfxtp_4".
+ABC: Library "sky130_fd_sc_hd__tt_025C_1v80" from "/tmp/eda/sky130_fd_sc_hd__tt_025C_1v80.lib" has 334 cells (94 skipped: 63 seq; 13 tri-state; 18 no func; 0 dont_use).  Time =     0.13 sec
+ABC: Memory =   19.81 MB. Time =     0.13 sec
+ABC: Warning: Detected 9 multi-output gates (for example, "sky130_fd_sc_hd__fa_1").
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &fraig -x 
+ABC: + &put 
+ABC: + scorr 
+ABC: Warning: The network is combinational (run "fraig" or "fraig_sweep").
+ABC: + dc2 
+ABC: + dretime 
+ABC: + strash 
+ABC: + &get -n 
+ABC: + &dch -f 
+ABC: + &nf 
+ABC: + &put 
+ABC: + write_blif <abc-temp-dir>/output.blif 
+
+8.1.2. Re-integrating ABC results.
+ABC RESULTS:   sky130_fd_sc_hd__a2111oi_0 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a21o_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__a21oi_1 cells:        9
+ABC RESULTS:   sky130_fd_sc_hd__a221oi_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__a31oi_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__a41oi_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__and2_0 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__and3b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__clkinv_1 cells:        9
+ABC RESULTS:   sky130_fd_sc_hd__lpflow_inputiso1p_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__lpflow_isobufsrc_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__mux2_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__mux2i_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nand2_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__nand3_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__nand4_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nor2_1 cells:        8
+ABC RESULTS:   sky130_fd_sc_hd__nor3_1 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__nor3b_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__nor4_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nor4b_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__nor4bb_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o211ai_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o21a_1 cells:        2
+ABC RESULTS:   sky130_fd_sc_hd__o21ai_0 cells:        5
+ABC RESULTS:   sky130_fd_sc_hd__o31a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o32ai_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__o41a_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__or3_1 cells:        1
+ABC RESULTS:   sky130_fd_sc_hd__or4b_1 cells:        3
+ABC RESULTS:   sky130_fd_sc_hd__xnor2_1 cells:        4
+ABC RESULTS:   sky130_fd_sc_hd__xor2_1 cells:        2
+ABC RESULTS:        internal signals:      267
+ABC RESULTS:           input signals:       19
+ABC RESULTS:          output signals:       20
+Removing temp directory.
+Removed 0 unused cells and 155 unused wires.
+
+9. Printing statistics.
+
+=== traffic_light_controller ===
+
+   Number of wires:                104
+   Number of wire bits:            122
+   Number of public wires:          30
+   Number of public wire bits:      48
+   Number of ports:                 11
+   Number of port bits:             15
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                110
+     sky130_fd_sc_hd__a2111oi_0      1
+     sky130_fd_sc_hd__a21o_1         1
+     sky130_fd_sc_hd__a21oi_1        9
+     sky130_fd_sc_hd__a221oi_1       2
+     sky130_fd_sc_hd__a31oi_1        5
+     sky130_fd_sc_hd__a41oi_1        2
+     sky130_fd_sc_hd__and2_0         1
+     sky130_fd_sc_hd__and3b_1        1
+     sky130_fd_sc_hd__clkinv_1       9
+     sky130_fd_sc_hd__dfrtp_1       24
+     sky130_fd_sc_hd__lpflow_inputiso1p_1      1
+     sky130_fd_sc_hd__lpflow_isobufsrc_1      2
+     sky130_fd_sc_hd__mux2_1         1
+     sky130_fd_sc_hd__mux2i_1        1
+     sky130_fd_sc_hd__nand2_1        3
+     sky130_fd_sc_hd__nand3_1        4
+     sky130_fd_sc_hd__nand4_1        2
+     sky130_fd_sc_hd__nor2_1         8
+     sky130_fd_sc_hd__nor3_1         5
+     sky130_fd_sc_hd__nor3b_1        1
+     sky130_fd_sc_hd__nor4_1         2
+     sky130_fd_sc_hd__nor4b_1        2
+     sky130_fd_sc_hd__nor4bb_1       1
+     sky130_fd_sc_hd__o211ai_1       2
+     sky130_fd_sc_hd__o21a_1         2
+     sky130_fd_sc_hd__o21ai_0        5
+     sky130_fd_sc_hd__o31a_1         1
+     sky130_fd_sc_hd__o32ai_1        1
+     sky130_fd_sc_hd__o41a_1         1
+     sky130_fd_sc_hd__or3_1          1
+     sky130_fd_sc_hd__or4b_1         3
+     sky130_fd_sc_hd__xnor2_1        4
+     sky130_fd_sc_hd__xor2_1         2
+
+   Chip area for module '\traffic_light_controller': 1136.089600
+     of which used for sequential elements: 600.576000 (52.86%)
+
+10. Executing SPLITNETS pass (splitting up multi-bit signals).
+Removed 0 unused cells and 5 unused wires.
+
+11. Executing Verilog backend.
+Dumping module `\traffic_light_controller'.
