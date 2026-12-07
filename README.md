@@ -13,7 +13,7 @@ timing, and self-checking verification.
 ## Features
 - Moore FSM with 9 states covering NS/EW vehicle phases, pedestrian phases,
   an all-red clearance interval, and emergency override
-- Emergency signal pre-empts all other traffic immediately and holds a
+- A synchronised emergency request takes priority and holds a
   minimum all-red interval before returning to normal operation
 - Edge-detected, latched pedestrian requests (a button press is remembered
   even if pressed mid-phase, and serviced on the next valid opportunity)
@@ -50,10 +50,16 @@ A pending pedestrian request is serviced by branching out of `ALL_RED_1`
 the next green phase. If no pedestrian is waiting and VAC is enabled, the
 same branch point checks whether the *next* direction actually has a car
 present (`ns_present`/`ew_present`); if not, that direction's green phase is
-skipped and the other direction gets green immediately instead. `emergency`
-can pre-empt from any state and forces `EMERGENCY` immediately; the FSM
-returns to `NS_GREEN` once `emergency` deasserts and a minimum hold time has
-elapsed.
+skipped and the other direction gets green immediately instead.
+
+With `EMERG_YELLOW_FIRST=1` (default), a synchronised emergency arriving
+during green starts that approach's yellow interval, followed by its all-red
+clearance and then EMERGENCY. A request during yellow or clearance finishes
+the remaining interval. A request during WALK enters EMERGENCY on the next
+clock. A sampled pulse is remembered through clearance. With
+`EMERG_YELLOW_FIRST=0`, every state goes directly to the all-red EMERGENCY
+state on the next clock after synchronisation. Both modes hold EMERGENCY
+until the input clears and the minimum hold has elapsed, then resume NS green.
 
 ## Inputs and Outputs
 **Inputs**

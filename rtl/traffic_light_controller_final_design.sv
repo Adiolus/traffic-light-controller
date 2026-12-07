@@ -31,7 +31,8 @@ module traffic_light_controller #(
     // alternates NS/EW on a fixed timer regardless of ns_present/ew_present,
     // which also makes it safe to tie those two inputs off if no vehicle
     // sensors are wired up.
-    parameter bit ENABLE_VAC     = 1
+    parameter bit ENABLE_VAC     = 1,
+    parameter bit EMERG_YELLOW_FIRST = 1
 ) (
     input  logic       clk,          // System clock
     input  logic       rst_n,        // Active-low asynchronous reset
@@ -122,6 +123,9 @@ module traffic_light_controller #(
         end
     end
 
+    logic emergency_pending;
+    wire emergency_active = emergency_sync || emergency_pending;
+
     // Pedestrian request latches and synchronised button history
     logic ped_req_ns, ped_req_ew;
     logic ped_btn_ns_prev, ped_btn_ew_prev;
@@ -131,6 +135,7 @@ module traffic_light_controller #(
     // -------------------------------------------------------------------
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
+            emergency_pending <= 1'b0;
             current_state    <= NS_GREEN;
             counter           <= '0;
             ped_req_ns        <= 1'b0;
@@ -139,12 +144,15 @@ module traffic_light_controller #(
             ped_btn_ew_prev   <= 1'b0;
         end else begin
             current_state <= next_state;
+            // Finish clearance even when the synchronised pulse has ended.
+            emergency_pending <= EMERG_YELLOW_FIRST && emergency_active
+                                 && next_state != EMERGENCY;
 
             // Reload the timer any cycle a state transition is occurring;
             // otherwise keep counting up towards time_limit.
             if (current_state != next_state)
                 counter <= '0;
-            else
+            else if (counter < time_limit)
                 counter <= counter + 1'b1;
 
             // Detect rising edges after both synchroniser stages.
@@ -170,9 +178,18 @@ module traffic_light_controller #(
     always_comb begin
         next_state = current_state;  // default: hold state (avoids latches)
 
-        if (emergency_sync) begin
-            // Emergency pre-empts every other phase immediately.
+        if (!EMERG_YELLOW_FIRST && emergency_sync) begin
             next_state = EMERGENCY;
+        end else if (EMERG_YELLOW_FIRST && emergency_active) begin
+            case (current_state)
+                NS_GREEN:  next_state = NS_YELLOW;
+                EW_GREEN:  next_state = EW_YELLOW;
+                NS_YELLOW: if (counter >= time_limit) next_state = ALL_RED_1;
+                EW_YELLOW: if (counter >= time_limit) next_state = ALL_RED_2;
+                ALL_RED_1, ALL_RED_2:
+                           if (counter >= time_limit) next_state = EMERGENCY;
+                default:   next_state = EMERGENCY; // PED phases already show red
+            endcase
         end else begin
             unique case (current_state)
                 NS_GREEN:  if (counter >= time_limit) next_state = NS_YELLOW;

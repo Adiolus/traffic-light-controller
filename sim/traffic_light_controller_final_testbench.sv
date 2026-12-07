@@ -168,12 +168,16 @@ module traffic_light_controller_tb;
         run_cycles(3);
         emergency = 1;
         run_cycles(3);
-        check(dut.current_state == dut.EMERGENCY, "emergency must pre-empt immediately");
+        check(dut.current_state == dut.NS_YELLOW, "emergency must start NS clearance");
+        run_cycles(NS_YELLOW_TIME + 1);
+        check(dut.current_state == dut.ALL_RED_1, "yellow must end in all-red");
+        run_cycles(ALL_RED_TIME + 1);
+        check(dut.current_state == dut.EMERGENCY, "clearance must end in EMERGENCY");
         check(ns_light == 3'b100 && ew_light == 3'b100, "all-red required during EMERGENCY");
         run_cycles(EMERGENCY_TIME + 2);
         check(dut.current_state == dut.EMERGENCY, "must stay in EMERGENCY while signal still asserted");
         emergency = 0;
-        run_cycles(EMERGENCY_TIME + 2);
+        run_cycles(3);
         check(dut.current_state == dut.NS_GREEN, "must return to NS_GREEN once emergency clears and timer expires");
 
         // Test 6: Vehicle Actuated Control - EW has no car, NS does -> EW phase is skipped
