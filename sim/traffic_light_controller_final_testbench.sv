@@ -97,19 +97,19 @@ module traffic_light_controller_tb;
         emergency  = 0;
         ns_present = 1;   // default: cars present on both approaches
         ew_present = 1;   // (so VAC never skips unless a test says otherwise)
-        repeat (3) @(posedge clk);
+        repeat (3) @(negedge clk);
         rst_n = 1;
-        @(posedge clk);
+        @(negedge clk);
     endtask
 
     task automatic pulse_button(ref logic btn);
         btn = 1;
-        @(posedge clk);
+        @(negedge clk);
         btn = 0;
     endtask
 
     task automatic run_cycles(int n);
-        repeat (n) @(posedge clk);
+        repeat (n) @(negedge clk);
     endtask
 
     task automatic check(bit cond, string msg);
@@ -156,7 +156,7 @@ module traffic_light_controller_tb;
         reset_dut();
         run_cycles(NS_GREEN_TIME / 2);
         pulse_button(ped_btn_ew);                       // request EW crossing early
-        run_cycles(NS_GREEN_TIME);                       // finish NS_GREEN
+        run_cycles(NS_GREEN_TIME);                       // includes synchroniser latency
         run_cycles(NS_YELLOW_TIME + ALL_RED_TIME + 3);
         check(dut.current_state == dut.PED_EW, "latched EW pedestrian request must route through PED_EW");
         check(ped_walk_ew == 1'b1, "ped_walk_ew must assert during PED_EW");
@@ -167,7 +167,7 @@ module traffic_light_controller_tb;
         reset_dut();
         run_cycles(3);
         emergency = 1;
-        @(posedge clk);
+        run_cycles(3);
         check(dut.current_state == dut.EMERGENCY, "emergency must pre-empt immediately");
         check(ns_light == 3'b100 && ew_light == 3'b100, "all-red required during EMERGENCY");
         run_cycles(EMERGENCY_TIME + 2);
@@ -218,7 +218,7 @@ module traffic_light_controller_tb;
                 run_cycles($urandom_range(1, 15));
                 emergency = 0;
             end
-            @(posedge clk);
+            @(negedge clk);
         end
 
         // -------------------------------------------------------------

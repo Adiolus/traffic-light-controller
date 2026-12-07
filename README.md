@@ -28,8 +28,7 @@ timing, and self-checking verification.
 - Counter register width is derived automatically (`$clog2`) from the
   largest configured phase time instead of being hardcoded
 - Self-checking testbench with a directed test sequence, dedicated VAC test
-  cases, a randomized soak test, and a continuous "NS and EW are never both
-  non-red" safety assertion
+  cases, a randomized soak test, and a procedural light-conflict check
 
 ## FSM Description
 | State       | Meaning                                   |
@@ -93,10 +92,10 @@ runs in a few thousand clock cycles instead of tens of millions. It checks:
 6. A pending pedestrian request winning over a VAC skip
 7. VAC tied high behaving identically to the original fixed-timer flow
 8. A 500-cycle randomized soak test (also randomizing the vehicle-present
-   signals) with a continuous safety assertion that NS and EW are never both
+   signals) with a continuous safety check that NS and EW are never both
    green/yellow at the same time
 ## Technologies Used
 - SystemVerilog (IEEE 1800), synthesizable RTL subset
 - FSM design (Moore machine, two-process style: sequential + combinational)
-- Self-checking testbench with assertions and randomized stimulus
+- Self-checking testbench with randomized stimulus
 - HTML/CSS/JavaScript for the browser-based visualizer

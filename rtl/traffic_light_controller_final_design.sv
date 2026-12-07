@@ -99,7 +99,30 @@ module traffic_light_controller #(
     logic [CNT_W-1:0] counter;
     logic [CNT_W-1:0] time_limit;
 
-    // Pedestrian request latches + edge-detect sync registers
+    // Independent two-flop synchronisers for asynchronous input levels.
+    (* ASYNC_REG = "TRUE" *) logic emergency_meta, emergency_sync;
+    (* ASYNC_REG = "TRUE" *) logic ns_present_meta, ns_present_sync;
+    (* ASYNC_REG = "TRUE" *) logic ew_present_meta, ew_present_sync;
+    (* ASYNC_REG = "TRUE" *) logic ped_btn_ns_meta, ped_btn_ns_sync;
+    (* ASYNC_REG = "TRUE" *) logic ped_btn_ew_meta, ped_btn_ew_sync;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            {emergency_sync, emergency_meta} <= '0;
+            {ns_present_sync, ns_present_meta} <= '0;
+            {ew_present_sync, ew_present_meta} <= '0;
+            {ped_btn_ns_sync, ped_btn_ns_meta} <= '0;
+            {ped_btn_ew_sync, ped_btn_ew_meta} <= '0;
+        end else begin
+            {emergency_sync, emergency_meta} <= {emergency_meta, emergency};
+            {ns_present_sync, ns_present_meta} <= {ns_present_meta, ns_present};
+            {ew_present_sync, ew_present_meta} <= {ew_present_meta, ew_present};
+            {ped_btn_ns_sync, ped_btn_ns_meta} <= {ped_btn_ns_meta, ped_btn_ns};
+            {ped_btn_ew_sync, ped_btn_ew_meta} <= {ped_btn_ew_meta, ped_btn_ew};
+        end
+    end
+
+    // Pedestrian request latches and synchronised button history
     logic ped_req_ns, ped_req_ew;
     logic ped_btn_ns_prev, ped_btn_ew_prev;
 
@@ -124,15 +147,13 @@ module traffic_light_controller #(
             else
                 counter <= counter + 1'b1;
 
-            // 2-FF style edge detection on the raw pedestrian buttons.
-            // (Buttons are assumed already debounced/synchronized upstream;
-            // see README "Future Improvements" for on-chip debouncing.)
-            ped_btn_ns_prev <= ped_btn_ns;
-            ped_btn_ew_prev <= ped_btn_ew;
+            // Detect rising edges after both synchroniser stages.
+            ped_btn_ns_prev <= ped_btn_ns_sync;
+            ped_btn_ew_prev <= ped_btn_ew_sync;
 
-            if (ped_btn_ns && !ped_btn_ns_prev)
+            if (ped_btn_ns_sync && !ped_btn_ns_prev)
                 ped_req_ns <= 1'b1;
-            if (ped_btn_ew && !ped_btn_ew_prev)
+            if (ped_btn_ew_sync && !ped_btn_ew_prev)
                 ped_req_ew <= 1'b1;
 
             // Clear the request once its crossing phase is actually granted
@@ -149,7 +170,7 @@ module traffic_light_controller #(
     always_comb begin
         next_state = current_state;  // default: hold state (avoids latches)
 
-        if (emergency) begin
+        if (emergency_sync) begin
             // Emergency pre-empts every other phase immediately.
             next_state = EMERGENCY;
         end else begin
@@ -161,7 +182,7 @@ module traffic_light_controller #(
                 ALL_RED_1: if (counter >= time_limit) begin
                                if (ped_req_ew)
                                    next_state = PED_EW;
-                               else if (ENABLE_VAC && !ew_present && ns_present)
+                               else if (ENABLE_VAC && !ew_present_sync && ns_present_sync)
                                    // VAC: nobody waiting on EW, NS has demand -> skip EW phase
                                    next_state = NS_GREEN;
                                else
@@ -175,7 +196,7 @@ module traffic_light_controller #(
                 ALL_RED_2: if (counter >= time_limit) begin
                                if (ped_req_ns)
                                    next_state = PED_NS;
-                               else if (ENABLE_VAC && !ns_present && ew_present)
+                               else if (ENABLE_VAC && !ns_present_sync && ew_present_sync)
                                    // VAC: nobody waiting on NS, EW has demand -> skip NS phase
                                    next_state = EW_GREEN;
                                else
@@ -186,7 +207,7 @@ module traffic_light_controller #(
 
                 PED_EW:    if (counter >= time_limit) next_state = EW_GREEN;
 
-                EMERGENCY: if (counter >= time_limit && !emergency)
+                EMERGENCY: if (counter >= time_limit && !emergency_sync)
                                next_state = NS_GREEN;
 
                 default:   next_state = NS_GREEN;
