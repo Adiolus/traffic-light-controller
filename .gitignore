@@ -1,0 +1,8 @@
+.DS_Store
+*.vcd
+work/
+transcript
+sim/questa-results/
+sim/verilator-results/
+synth/build/
+.history_sta
